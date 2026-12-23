@@ -1,0 +1,4 @@
+# Clave exclusiva de las pruebas: no protege ningún dato real.
+agenda:
+  jwt:
+    secreto: Y2xhdmUtc29sby1wYXJhLXBydWViYXMtbm8tdXNhci1lbi1wcm9kdWNjaW9u
