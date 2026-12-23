@@ -1,0 +1,58 @@
+# Agenda Pyme — instrucciones para Claude Code
+
+Sistema web de reservas y clientes para pymes de servicios, con varios negocios en la misma aplicación. El diferenciador del proyecto es la **seguridad desde el diseño**. El alcance de la v1 está en `docs/DEFINICION.md` y la instalación del entorno en `docs/INSTALACION.md`.
+
+## Forma de trabajo
+- Responde siempre en español.
+- El desarrollador está aprendiendo: antes de cada cambio explica qué vas a hacer y por qué, y al terminar resume qué cambió.
+- Trabaja en pasos pequeños. Después de cada paso, compila y ejecuta las pruebas.
+- Commits pequeños con mensajes en español y prefijo convencional (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`).
+- **Nunca hagas `git push` sin confirmación explícita.**
+- Si una decisión es de producto o de negocio (alcance, reglas, nombres visibles para el usuario), pregunta en vez de decidir.
+
+## Stack
+- Java 25 (Temurin, instalado con SDKMAN), Maven Wrapper (`./mvnw`)
+- Spring Boot 4: Web, Security, Data JPA, Validation, Actuator
+- PostgreSQL 18 en Docker Compose, migraciones con Flyway
+- Pruebas: JUnit 5, AssertJ, Testcontainers (`TestcontainersConfiguration`)
+- Frontend (pendiente): React + TypeScript con Vite
+
+## Comandos
+```bash
+docker compose start                 # levantar PostgreSQL (desde la raíz)
+docker compose ps                    # debe mostrar "healthy"
+cd backend && ./mvnw test            # ejecutar todas las pruebas
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx512m"
+```
+
+## Estructura
+- `backend/src/main/java/cl/agendapyme/<modulo>/`: un paquete por módulo de negocio (`cliente`, `servicio`, `reserva`...), con entidad, repositorio, servicio y datos de entrada.
+- `backend/src/main/java/cl/agendapyme/comun/`: excepciones y utilidades compartidas.
+- `backend/src/main/resources/db/migration/`: migraciones Flyway (`V<n>__descripcion.sql`).
+
+## Reglas de seguridad (no negociables)
+1. **Aislamiento entre negocios:** toda consulta se filtra por `negocioId`. Los repositorios extienden `org.springframework.data.repository.Repository`, **no** `JpaRepository`, y **no exponen `findById`**: solo métodos como `findByIdAndNegocioId`.
+2. Un recurso de otro negocio se trata igual que uno inexistente: `RecursoNoEncontradoException` (HTTP 404). Nunca se revela que existe.
+3. Toda funcionalidad nueva que lea o modifique datos de un negocio necesita una prueba de aislamiento en `AislamientoNegociosTest` o similar.
+4. Nunca leas, muestres ni modifiques `.env`. Las credenciales solo existen ahí y nunca se versionan.
+5. Las migraciones de Flyway ya aplicadas **nunca se editan**: todo cambio va en una migración nueva.
+6. Los puertos de Docker se publican siempre como `127.0.0.1:<puerto>:<puerto>`.
+7. Toda entrada se valida con Bean Validation (records con anotaciones `jakarta.validation`).
+8. Los mensajes de error nunca exponen trazas, consultas SQL ni datos internos.
+9. Las reglas críticas también se protegen en la base de datos (FK compuestas `(negocio_id, id)`, `CHECK`, `EXCLUDE`), no solo en Java.
+
+## Convenciones de código
+- Nombres de dominio en español (`Cliente`, `Reserva`, `negocioId`); términos técnicos estándar en inglés (`Repository`, `Service`, `Exception`).
+- Inyección por constructor. Sin Lombok.
+- Datos de entrada y salida como `record`. Las entidades no se exponen directamente en la API.
+- Entidades con constructor `protected` vacío para JPA y métodos de negocio en vez de setters.
+- IDs `UUID`, fechas y horas como `Instant` (`TIMESTAMPTZ`), precios en pesos chilenos como `int`.
+- `spring.jpa.hibernate.ddl-auto=validate`: el esquema lo cambia solo Flyway.
+
+## Restricciones del equipo
+- El notebook tiene 8 GB de RAM: usa `-Xmx512m` para la aplicación y evita dejar procesos pesados corriendo en paralelo.
+
+## Estado actual
+- Hecho: entorno, esquema V1 (negocio, usuario, cliente, servicio, horario_atencion, reserva), entidades y repositorios de `Cliente` y `Servicio`.
+- Siguiente (semana 2): `ClienteService` y `ServicioService` con sus records de entrada (`ClienteDatos`, `ServicioDatos`), excepciones en `comun/` y la prueba `AislamientoNegociosTest`, que verifica que un negocio no puede leer, modificar ni listar datos de otro.
+- Después (semana 3): autenticación con JWT, roles ADMIN y EMPLEADO, y controladores REST.
