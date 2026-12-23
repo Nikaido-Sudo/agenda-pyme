@@ -3,13 +3,15 @@ package cl.agendapyme.seguridad;
 import cl.agendapyme.negocio.RegistroDatos;
 import cl.agendapyme.negocio.RegistroService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Únicos endpoints públicos de la API. La validación de los datos la hacen los servicios. */
+/** El registro y el inicio de sesión son los únicos endpoints públicos de la API. La validación de los datos la hacen los servicios. */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -34,5 +36,13 @@ public class AuthController {
     @PostMapping("/login")
     public Sesion iniciarSesion(@RequestBody LoginDatos datos) {
         return tokens.emitir(autenticacion.autenticar(datos));
+    }
+
+    /** Disponible sin rol, para quien aún tiene la contraseña inicial. Entrega una sesión nueva: la anterior deja de servir. */
+    @PostMapping("/cambiar-contrasena")
+    @PreAuthorize("isAuthenticated()")
+    public Sesion cambiarContrasena(@AuthenticationPrincipal UsuarioActual usuario,
+                                    @RequestBody CambioContrasenaDatos datos) {
+        return tokens.emitir(autenticacion.cambiarContrasena(usuario, datos));
     }
 }

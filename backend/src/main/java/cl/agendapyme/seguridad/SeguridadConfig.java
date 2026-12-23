@@ -6,24 +6,18 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.AbstractAuthenticationToken;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-import java.util.List;
 
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
@@ -34,7 +28,7 @@ public class SeguridadConfig {
 
     /** Todo exige sesión salvo lo permitido aquí: un endpoint olvidado queda cerrado. */
     @Bean
-    SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+    SecurityFilterChain filtros(HttpSecurity http, VerificadorSesion verificador) throws Exception {
         return http
                 // CSRF abusa de cookies que el navegador envía solo; aquí el token va en un encabezado.
                 .csrf(csrf -> csrf.disable())
@@ -45,14 +39,8 @@ public class SeguridadConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(servidor -> servidor
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(SeguridadConfig::autenticar)))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(verificador::autenticar)))
                 .build();
-    }
-
-    private static AbstractAuthenticationToken autenticar(Jwt jwt) {
-        UsuarioActual usuario = TokenService.leer(jwt);
-        return UsernamePasswordAuthenticationToken.authenticated(
-                usuario, null, List.of(new SimpleGrantedAuthority("ROLE_" + usuario.rol().name())));
     }
 
     @Bean

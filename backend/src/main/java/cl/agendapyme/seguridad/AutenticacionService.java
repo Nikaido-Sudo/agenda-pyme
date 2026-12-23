@@ -68,4 +68,15 @@ public class AutenticacionService {
         log.info("Inicio de sesión exitoso: usuario={}, negocio={}", usuario.getId(), usuario.getNegocioId());
         return usuario;
     }
+
+    /** Exige la contraseña actual: un token robado no basta para cambiarla, y los fallos cuentan para el bloqueo. */
+    @Transactional(noRollbackFor = CredencialesInvalidasException.class)
+    public Usuario cambiarContrasena(@NotNull UsuarioActual actual, @NotNull @Valid CambioContrasenaDatos datos) {
+        String email = usuarios.buscarEmail(actual.id(), actual.negocioId())
+                .orElseThrow(CredencialesInvalidasException::new);
+        Usuario usuario = autenticar(new LoginDatos(email, datos.actual()));
+        usuario.cambiarContrasena(passwordEncoder.encode(datos.nueva()));
+        log.info("Contraseña cambiada: usuario={}, negocio={}", usuario.getId(), usuario.getNegocioId());
+        return usuario;
+    }
 }

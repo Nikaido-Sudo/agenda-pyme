@@ -169,7 +169,7 @@ class AuthApiTest {
                 .issuedAt(emitidoEn)
                 .expiresAt(emitidoEn.plus(Duration.ofHours(1)))
                 .claim("negocio_id", usuario.getNegocioId().toString())
-                .claim("rol", usuario.getRol().name())
+                .claim("version", usuario.getVersionSesion())
                 .build();
         return firmante.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), datos))
                 .getTokenValue();
