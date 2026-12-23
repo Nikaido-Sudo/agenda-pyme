@@ -56,11 +56,15 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx512m"
 - Hecho (semana 1): entorno, esquema V1 (negocio, usuario, cliente, servicio, horario_atencion, reserva), entidades y repositorios de `Cliente` y `Servicio`.
 - Hecho (semana 2): `ClienteService` y `ServicioService` con sus records de entrada, excepciones en `comun/`, nombre de servicio único sin distinguir mayúsculas (V2), RUT opcional y único por negocio (V3) y la prueba `AislamientoNegociosTest`.
 - Hecho (semana 3): registro de negocio con su primer ADMIN, inicio de sesión con bloqueo (3 intentos, 30 minutos), JWT de 1 hora, `ManejadorErrores` y API REST de clientes y servicios con permisos por rol (`AuthApiTest`, `AislamientoApiTest`).
-- Siguiente: gestión de empleados (el ADMIN los crea y los desactiva). Un usuario desactivado debe perder el acceso de inmediato, aunque su JWT no haya vencido.
-- Después: horario de atención, reservas, agenda y frontend.
+- Hecho: gestión de empleados con contraseña inicial de cambio obligatorio, un solo ADMIN por negocio (V4), cierre inmediato de sesiones y restablecimiento de contraseñas (`EmpleadosApiTest`, `RestablecerContrasenaTest`).
+- Siguiente: horario de atención, que se mantiene en la v1.
+- Después: reservas, agenda y frontend.
 
 Reglas de la API:
 - `negocioId` sale siempre de `UsuarioActual` (el JWT), nunca de la URL ni del cuerpo de la solicitud.
 - Todo endpoint exige sesión salvo los permitidos en `SeguridadConfig`, y declara sus roles con `@PreAuthorize`.
 - `ManejadorErrores` traduce las excepciones: 400 datos inválidos, 401 credenciales, 404 no encontrado o ajeno, 409 duplicado (también si lo detecta la base).
 - El RUT es un dato personal: no va en la URL, porque las URL quedan en registros e historiales.
+- `VerificadorSesion` comprueba en cada solicitud que el usuario y el negocio sigan activos y que la versión del token sea la vigente. Todo cambio que deba cerrar sesiones aumenta `versionSesion`.
+- Con el cambio de contraseña pendiente, el usuario no recibe rol y solo puede cambiarla.
+- `RestablecerAdminService` alcanza a cualquier negocio: se usa solo desde el comando del servidor (`docs/OPERACION.md`), nunca desde un controlador. No hay recuperación de contraseñas por correo.
