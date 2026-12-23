@@ -17,3 +17,7 @@ agenda:
     # Sin valor por defecto a propósito: si falta, la aplicación no arranca.
     secreto: ${JWT_SECRET}
     duracion: 1h
+
+server:
+  # Solo accesible desde este equipo. Al desplegar se cambia con SERVER_ADDRESS.
+  address: 127.0.0.1
