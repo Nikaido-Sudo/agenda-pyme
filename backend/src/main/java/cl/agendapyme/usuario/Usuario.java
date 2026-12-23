@@ -1,0 +1,77 @@
+package cl.agendapyme.usuario;
+
+import jakarta.persistence.*;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.UUID;
+
+@Entity
+@Table(name = "usuario")
+public class Usuario {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(name = "negocio_id", nullable = false, updatable = false)
+    private UUID negocioId;
+
+    @Column(nullable = false, length = 120)
+    private String nombre;
+
+    @Column(nullable = false, length = 254)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Rol rol;
+
+    @Column(nullable = false)
+    private boolean activo = true;
+
+    @Column(name = "intentos_fallidos", nullable = false)
+    private int intentosFallidos;
+
+    @Column(name = "bloqueado_hasta")
+    private Instant bloqueadoHasta;
+
+    @Column(name = "creado_en", nullable = false, updatable = false)
+    private Instant creadoEn;
+
+    protected Usuario() {
+        // Requerido por JPA
+    }
+
+    /** Recibe el hash de la contraseña, nunca la contraseña. */
+    public Usuario(UUID negocioId, String nombre, String email, String passwordHash, Rol rol) {
+        this.negocioId = negocioId;
+        this.nombre = nombre;
+        this.email = normalizarEmail(email);
+        this.passwordHash = passwordHash;
+        this.rol = rol;
+    }
+
+    /** Los correos se guardan y buscan sin espacios y en minúsculas. */
+    public static String normalizarEmail(String email) {
+        return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    @PrePersist
+    void alCrear() {
+        creadoEn = Instant.now();
+    }
+
+    public UUID getId() { return id; }
+    public UUID getNegocioId() { return negocioId; }
+    public String getNombre() { return nombre; }
+    public String getEmail() { return email; }
+    public String getPasswordHash() { return passwordHash; }
+    public Rol getRol() { return rol; }
+    public boolean isActivo() { return activo; }
+    public int getIntentosFallidos() { return intentosFallidos; }
+    public Instant getBloqueadoHasta() { return bloqueadoHasta; }
+    public Instant getCreadoEn() { return creadoEn; }
+}
