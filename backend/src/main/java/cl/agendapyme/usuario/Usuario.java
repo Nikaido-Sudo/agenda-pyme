@@ -1,6 +1,7 @@
 package cl.agendapyme.usuario;
 
 import jakarta.persistence.*;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -57,6 +58,24 @@ public class Usuario {
     /** Los correos se guardan y buscan sin espacios y en minúsculas. */
     public static String normalizarEmail(String email) {
         return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    public boolean estaBloqueado(Instant ahora) {
+        return bloqueadoHasta != null && ahora.isBefore(bloqueadoHasta);
+    }
+
+    /** Al llegar al máximo bloquea la cuenta y reinicia el contador para cuando termine el bloqueo. */
+    public void registrarIntentoFallido(Instant ahora, int maximoIntentos, Duration duracionBloqueo) {
+        intentosFallidos++;
+        if (intentosFallidos >= maximoIntentos) {
+            bloqueadoHasta = ahora.plus(duracionBloqueo);
+            intentosFallidos = 0;
+        }
+    }
+
+    public void registrarInicioExitoso() {
+        intentosFallidos = 0;
+        bloqueadoHasta = null;
     }
 
     @PrePersist
