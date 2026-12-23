@@ -95,6 +95,14 @@ public class Usuario {
         versionSesion++;
     }
 
+    /** Para quien olvidó su contraseña: recibe el hash de una temporal, que deberá cambiar, y levanta el bloqueo. */
+    public void restablecerContrasena(String hashTemporal) {
+        cambiarContrasena(hashTemporal);
+        exigirCambioContrasena();
+        intentosFallidos = 0;
+        bloqueadoHasta = null;
+    }
+
     public void activar() {
         activo = true;
     }

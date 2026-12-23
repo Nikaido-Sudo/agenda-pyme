@@ -60,6 +60,13 @@ public class EmpleadoService {
         log.info("Empleado desactivado: usuario={}, negocio={}", empleadoId, negocioId);
     }
 
+    /** También cierra sus sesiones abiertas y levanta el bloqueo por intentos fallidos. */
+    @Transactional
+    public void restablecerContrasena(UUID negocioId, UUID empleadoId, @NotNull @Valid ContrasenaInicialDatos datos) {
+        obtener(negocioId, empleadoId).restablecerContrasena(passwordEncoder.encode(datos.contrasenaInicial()));
+        log.info("Contraseña de empleado restablecida: usuario={}, negocio={}", empleadoId, negocioId);
+    }
+
     private Usuario obtener(UUID negocioId, UUID empleadoId) {
         return usuarios.findByIdAndNegocioIdAndRol(empleadoId, negocioId, Rol.EMPLEADO)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Empleado"));

@@ -2,6 +2,7 @@ package cl.agendapyme.seguridad;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.DispatcherType;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +29,7 @@ public class SeguridadConfig {
 
     /** Todo exige sesión salvo lo permitido aquí: un endpoint olvidado queda cerrado. */
     @Bean
+    @ConditionalOnWebApplication // Los comandos del servidor se ejecutan sin web.
     SecurityFilterChain filtros(HttpSecurity http, VerificadorSesion verificador) throws Exception {
         return http
                 // CSRF abusa de cookies que el navegador envía solo; aquí el token va en un encabezado.
