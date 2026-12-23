@@ -11,3 +11,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+agenda:
+  jwt:
+    # Sin valor por defecto a propósito: si falta, la aplicación no arranca.
+    secreto: ${JWT_SECRET}
+    duracion: 1h

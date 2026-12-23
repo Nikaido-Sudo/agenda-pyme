@@ -351,11 +351,12 @@ cd agenda-pyme
 
 ### 9.2 Crear el archivo `.env`
 
-El archivo `.env` guarda las credenciales locales de la base de datos. **Nunca se sube a GitHub.**
+El archivo `.env` guarda las credenciales locales de la base de datos y la clave que firma las sesiones (JWT). **Nunca se sube a GitHub.**
 
 ```bash
 cp .env.example .env
 sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')/" .env
+sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|" .env
 chmod 600 .env
 ```
 
@@ -499,6 +500,7 @@ docker compose pull
 | `ss` muestra `0.0.0.0:5432` | El puerto no está atado a `127.0.0.1` | Corrige `ports:` en `docker-compose.yml` y ejecuta `docker compose up -d` |
 | `port is already allocated` en el puerto 5432 | Otro PostgreSQL está usando el puerto | Revisa con `sudo ss -tlnp \| grep 5432` y detén el otro servicio |
 | `Could not resolve placeholder 'DB_NAME'` | La aplicación no encontró el `.env` | Ejecuta la aplicación desde la carpeta `backend/` y confirma que `.env` existe en la carpeta raíz del proyecto |
+| `Could not resolve placeholder 'JWT_SECRET'` | El `.env` es anterior a la clave de las sesiones | Desde la raíz del proyecto: `printf '\nJWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env` |
 | La aplicación no se conecta a la base de datos | PostgreSQL está detenido | `docker compose start` y espera a que esté *healthy* |
 | Flyway dice `No migrations found` | Todavía no hay migraciones | Es normal mientras no existan archivos en `db/migration` |
 | La terminal se queda quieta después de `Started AgendaPymeApplication` | La aplicación está corriendo | Es normal; se detiene con **Ctrl + C** |
