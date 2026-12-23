@@ -31,8 +31,8 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 @SpringBootTest
 class AislamientoNegociosTest {
 
-    private static final ClienteDatos ANA = new ClienteDatos("Ana Rojas", "+56911111111", "ana@example.com", null);
-    private static final ClienteDatos BRUNO = new ClienteDatos("Bruno Rojas", "+56922222222", "bruno@example.com", null);
+    private static final ClienteDatos ANA = new ClienteDatos("Ana Rojas", "11111111-1", "+56911111111", "ana@example.com", null);
+    private static final ClienteDatos BRUNO = new ClienteDatos("Bruno Rojas", "22222222-2", "+56922222222", "bruno@example.com", null);
     private static final ServicioDatos CORTE = new ServicioDatos("Corte", 30, 10_000);
     private static final ServicioDatos MASAJE = new ServicioDatos("Masaje", 60, 25_000);
 
@@ -95,6 +95,52 @@ class AislamientoNegociosTest {
         assertThat(clientes.listar(negocioA)).extracting(Cliente::getId).containsExactly(propio);
         // "Rojas" coincide con los clientes de ambos negocios.
         assertThat(clientes.buscarPorNombre(negocioA, "rojas")).extracting(Cliente::getId).containsExactly(propio);
+    }
+
+    @Test
+    void buscarPorRutSoloEncuentraClientesPropios() {
+        UUID enA = clientes.crear(negocioA, conRut("Carla", "12.345.678-5")).getId();
+        UUID enB = clientes.crear(negocioB, conRut("Carla", "12345678-5")).getId();
+        clientes.crear(negocioB, BRUNO);
+
+        // El mismo RUT existe en ambos negocios y cada uno ve solo su ficha.
+        assertThat(clientes.buscarPorRut(negocioA, "123456785").getId()).isEqualTo(enA);
+        assertThat(clientes.buscarPorRut(negocioB, "12.345.678-5").getId()).isEqualTo(enB);
+        assertThatThrownBy(() -> clientes.buscarPorRut(negocioA, BRUNO.rut()))
+                .isInstanceOf(RecursoNoEncontradoException.class);
+    }
+
+    @Test
+    void elRutNoSeRepiteDentroDeUnNegocio() {
+        clientes.crear(negocioA, ANA);
+        UUID bruno = clientes.crear(negocioA, BRUNO).getId();
+
+        assertThatThrownBy(() -> clientes.crear(negocioA, conRut("Otra Ana", "11.111.111-1")))
+                .isInstanceOf(RecursoDuplicadoException.class);
+        assertThatThrownBy(() -> clientes.actualizar(negocioA, bruno, ANA))
+                .isInstanceOf(RecursoDuplicadoException.class);
+        assertThat(clientes.obtener(negocioA, bruno).getRut()).isEqualTo("22222222-2");
+
+        // Conservar el propio RUT al editar no cuenta como duplicado.
+        clientes.actualizar(negocioA, bruno, conRut("Bruno Soto", "22222222-2"));
+        assertThat(clientes.obtener(negocioA, bruno).getNombre()).isEqualTo("Bruno Soto");
+    }
+
+    @Test
+    void puedeHaberVariosClientesSinRut() {
+        clientes.crear(negocioA, conRut("Elena", null));
+        clientes.crear(negocioA, conRut("Fabian", " "));
+
+        assertThat(clientes.listar(negocioA)).extracting(Cliente::getRut).containsExactly(null, null);
+    }
+
+    @Test
+    void laBaseDeDatosImpideRepetirElRutEnUnNegocio() {
+        clientes.crear(negocioA, ANA);
+
+        assertThatThrownBy(() -> jdbc.update(
+                "INSERT INTO cliente (negocio_id, nombre, rut) VALUES (?, 'Copia', ?)", negocioA, ANA.rut()))
+                .isInstanceOf(DuplicateKeyException.class);
     }
 
     // --- Servicios ---
@@ -196,13 +242,21 @@ class AislamientoNegociosTest {
 
     @Test
     void losServiciosRechazanDatosInvalidos() {
-        assertThatThrownBy(() -> clientes.crear(negocioA, new ClienteDatos("  ", null, "no-es-correo", null)))
+        assertThatThrownBy(() -> clientes.crear(negocioA, new ClienteDatos("  ", null, null, "no-es-correo", null)))
+                .isInstanceOf(ConstraintViolationException.class);
+        assertThatThrownBy(() -> clientes.crear(negocioA, conRut("Ana", "11111111-2")))
+                .isInstanceOf(ConstraintViolationException.class);
+        assertThatThrownBy(() -> clientes.buscarPorRut(negocioA, "11111111-2"))
                 .isInstanceOf(ConstraintViolationException.class);
         assertThatThrownBy(() -> servicios.crear(negocioA, new ServicioDatos("Corte", 1, null)))
                 .isInstanceOf(ConstraintViolationException.class);
 
         assertThat(clientes.listar(negocioA)).isEmpty();
         assertThat(servicios.listar(negocioA)).isEmpty();
+    }
+
+    private static ClienteDatos conRut(String nombre, String rut) {
+        return new ClienteDatos(nombre, rut, null, null, null);
     }
 
     /** Inserta sin pasar por ServicioService, para probar solo la base de datos. */

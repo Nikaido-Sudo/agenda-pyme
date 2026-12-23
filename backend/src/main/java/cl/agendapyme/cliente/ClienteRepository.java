@@ -15,6 +15,10 @@ public interface ClienteRepository extends Repository<Cliente, UUID> {
 
     Optional<Cliente> findByIdAndNegocioId(UUID id, UUID negocioId);
 
+    Optional<Cliente> findByNegocioIdAndRut(UUID negocioId, String rut);
+
+    boolean existsByNegocioIdAndRut(UUID negocioId, String rut);
+
     List<Cliente> findByNegocioIdOrderByNombreAsc(UUID negocioId);
 
     List<Cliente> findByNegocioIdAndNombreContainingIgnoreCaseOrderByNombreAsc(UUID negocioId, String nombre);
