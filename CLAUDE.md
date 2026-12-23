@@ -53,6 +53,9 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx512m"
 - El notebook tiene 8 GB de RAM: usa `-Xmx512m` para la aplicación y evita dejar procesos pesados corriendo en paralelo.
 
 ## Estado actual
-- Hecho: entorno, esquema V1 (negocio, usuario, cliente, servicio, horario_atencion, reserva), entidades y repositorios de `Cliente` y `Servicio`.
-- Siguiente (semana 2): `ClienteService` y `ServicioService` con sus records de entrada (`ClienteDatos`, `ServicioDatos`), excepciones en `comun/` y la prueba `AislamientoNegociosTest`, que verifica que un negocio no puede leer, modificar ni listar datos de otro.
-- Después (semana 3): autenticación con JWT, roles ADMIN y EMPLEADO, y controladores REST.
+- Hecho (semana 1): entorno, esquema V1 (negocio, usuario, cliente, servicio, horario_atencion, reserva), entidades y repositorios de `Cliente` y `Servicio`.
+- Hecho (semana 2): `ClienteService` y `ServicioService` con sus records de entrada, excepciones en `comun/`, nombre de servicio único sin distinguir mayúsculas (V2), RUT opcional y único por negocio (V3) y la prueba `AislamientoNegociosTest`.
+- Siguiente (semana 3): autenticación con JWT, roles ADMIN y EMPLEADO, y controladores REST. A tener en cuenta:
+  - `negocioId` sale siempre del usuario autenticado, nunca de la URL ni del cuerpo de la solicitud.
+  - El manejador de errores convierte `RecursoNoEncontradoException` en 404 y `RecursoDuplicadoException` en 409. Las violaciones de unicidad de la base (solicitudes simultáneas) también responden 409, sin detalles internos.
+  - El RUT es un dato personal: no va en la URL, porque las URL quedan en registros e historiales.
