@@ -49,4 +49,11 @@ public class EmpleadoController {
     public void desactivar(@AuthenticationPrincipal UsuarioActual usuario, @PathVariable UUID id) {
         empleados.desactivar(usuario.negocioId(), id);
     }
+
+    @PostMapping("/{id}/restablecer-contrasena")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restablecerContrasena(@AuthenticationPrincipal UsuarioActual usuario,
+                                      @PathVariable UUID id, @RequestBody ContrasenaInicialDatos datos) {
+        empleados.restablecerContrasena(usuario.negocioId(), id, datos);
+    }
 }

@@ -18,6 +18,8 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
 1. **Registro del negocio:** crea el negocio y su primer usuario ADMIN.
 2. **Inicio de sesión:** con correo y contraseña; la sesión usa JWT.
 3. **Empleados:** el ADMIN los crea con una contraseña inicial, que cada empleado debe cambiar al entrar por primera vez, y los activa o desactiva. Hay un solo ADMIN por negocio.
+   - Si un empleado olvida su contraseña, el ADMIN le asigna otra inicial.
+   - Si la olvida el ADMIN, la restablece en persona el responsable técnico, desde el servidor (ver `OPERACION.md`). No hay recuperación por correo.
 4. **Servicios:** nombre, duración en minutos, precio en pesos chilenos y estado activo o inactivo.
 5. **Horario de atención:** días y horas en que el negocio atiende.
 6. **Clientes:** nombre, RUT (opcional y único dentro del negocio), teléfono, correo y notas, con búsqueda por RUT o nombre.
