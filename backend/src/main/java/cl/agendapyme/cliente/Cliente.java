@@ -18,6 +18,9 @@ public class Cliente {
     @Column(nullable = false, length = 120)
     private String nombre;
 
+    @Column(length = 10)
+    private String rut;
+
     @Column(length = 20)
     private String telefono;
 
@@ -37,13 +40,14 @@ public class Cliente {
         // Requerido por JPA
     }
 
-    public Cliente(UUID negocioId, String nombre, String telefono, String email, String notas) {
+    public Cliente(UUID negocioId, String nombre, String rut, String telefono, String email, String notas) {
         this.negocioId = negocioId;
-        actualizar(nombre, telefono, email, notas);
+        actualizar(nombre, rut, telefono, email, notas);
     }
 
-    public void actualizar(String nombre, String telefono, String email, String notas) {
+    public void actualizar(String nombre, String rut, String telefono, String email, String notas) {
         this.nombre = nombre;
+        this.rut = rut;
         this.telefono = telefono;
         this.email = email;
         this.notas = notas;
@@ -63,6 +67,7 @@ public class Cliente {
     public UUID getId() { return id; }
     public UUID getNegocioId() { return negocioId; }
     public String getNombre() { return nombre; }
+    public String getRut() { return rut; }
     public String getTelefono() { return telefono; }
     public String getEmail() { return email; }
     public String getNotas() { return notas; }
