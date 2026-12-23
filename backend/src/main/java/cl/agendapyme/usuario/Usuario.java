@@ -39,6 +39,12 @@ public class Usuario {
     @Column(name = "bloqueado_hasta")
     private Instant bloqueadoHasta;
 
+    @Column(name = "debe_cambiar_contrasena", nullable = false)
+    private boolean debeCambiarContrasena;
+
+    @Column(name = "version_sesion", nullable = false)
+    private int versionSesion;
+
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
 
@@ -78,6 +84,27 @@ public class Usuario {
         bloqueadoHasta = null;
     }
 
+    public void exigirCambioContrasena() {
+        debeCambiarContrasena = true;
+    }
+
+    /** Recibe el hash. Invalida las sesiones abiertas con la contraseña anterior. */
+    public void cambiarContrasena(String nuevoHash) {
+        passwordHash = nuevoHash;
+        debeCambiarContrasena = false;
+        versionSesion++;
+    }
+
+    public void activar() {
+        activo = true;
+    }
+
+    /** Invalida las sesiones abiertas, incluso si después se vuelve a activar. */
+    public void desactivar() {
+        activo = false;
+        versionSesion++;
+    }
+
     @PrePersist
     void alCrear() {
         creadoEn = Instant.now();
@@ -92,5 +119,7 @@ public class Usuario {
     public boolean isActivo() { return activo; }
     public int getIntentosFallidos() { return intentosFallidos; }
     public Instant getBloqueadoHasta() { return bloqueadoHasta; }
+    public boolean isDebeCambiarContrasena() { return debeCambiarContrasena; }
+    public int getVersionSesion() { return versionSesion; }
     public Instant getCreadoEn() { return creadoEn; }
 }
