@@ -21,7 +21,7 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
    - Si un empleado olvida su contraseña, el ADMIN le asigna otra inicial.
    - Si la olvida el ADMIN, la restablece en persona el responsable técnico, desde el servidor (ver `OPERACION.md`). No hay recuperación por correo.
 4. **Servicios:** nombre, duración en minutos, precio en pesos chilenos y estado activo o inactivo.
-5. **Horario de atención:** días y horas en que el negocio atiende.
+5. **Horario de atención:** días y horas en que el negocio atiende, con uno o más tramos por día. Lo define el ADMIN.
 6. **Clientes:** nombre, RUT (opcional y único dentro del negocio), teléfono, correo y notas, con búsqueda por RUT o nombre.
 7. **Reservas:** cliente, servicio, profesional, fecha y hora de inicio; la hora de término se calcula con la duración del servicio. Estados: AGENDADA, COMPLETADA, CANCELADA y NO_ASISTIO.
 8. **Agenda:** vista diaria y semanal, filtrable por profesional.
@@ -29,7 +29,9 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
 ## Reglas de negocio
 
 - Un profesional no puede tener dos reservas que se traslapen.
-- Solo se reserva dentro del horario de atención y nunca en el pasado.
+- Un empleado solo reserva dentro del horario de atención. El ADMIN puede confirmar una excepción.
+- Nadie reserva en el pasado, salvo el ADMIN en casos especiales y escribiendo el motivo, que queda guardado.
+- Toda acción sobre una reserva queda en una bitácora con el usuario responsable, la fecha y la hora, para poder auditarla.
 - Una reserva cancelada libera su horario.
 - La reserva guarda el precio del servicio al momento de crearse, para que el historial no cambie si después se modifica el precio.
 
