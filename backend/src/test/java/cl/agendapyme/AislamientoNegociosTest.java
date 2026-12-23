@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.UUID;
@@ -165,6 +166,18 @@ class AislamientoNegociosTest {
                 .isInstanceOf(RecursoDuplicadoException.class);
     }
 
+    @Test
+    void laBaseDeDatosImpideRepetirElNombreAunqueCambienLasMayusculas() {
+        insertarServicio(negocioA, "Corte");
+
+        assertThatThrownBy(() -> insertarServicio(negocioA, "CORTE"))
+                .isInstanceOf(DuplicateKeyException.class);
+        insertarServicio(negocioB, "CORTE");
+
+        assertThat(servicios.listar(negocioA)).extracting(Servicio::getNombre).containsExactly("Corte");
+        assertThat(servicios.listar(negocioB)).extracting(Servicio::getNombre).containsExactly("CORTE");
+    }
+
     // --- Reglas comunes ---
 
     @Test
@@ -190,6 +203,12 @@ class AislamientoNegociosTest {
 
         assertThat(clientes.listar(negocioA)).isEmpty();
         assertThat(servicios.listar(negocioA)).isEmpty();
+    }
+
+    /** Inserta sin pasar por ServicioService, para probar solo la base de datos. */
+    private void insertarServicio(UUID negocioId, String nombre) {
+        jdbc.update("INSERT INTO servicio (negocio_id, nombre, duracion_minutos, precio_clp) VALUES (?, ?, 30, 10000)",
+                negocioId, nombre);
     }
 
     private UUID crearNegocio(String nombre) {
