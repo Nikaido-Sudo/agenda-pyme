@@ -1,5 +1,7 @@
 package cl.agendapyme.negocio;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -11,6 +13,11 @@ public interface NegocioRepository extends Repository<Negocio, UUID> {
     Negocio save(Negocio negocio);
 
     boolean existsByIdAndActivoTrue(UUID id);
+
+    /** Bloquea la fila hasta el fin de la transacción, para ordenar cambios simultáneos de un mismo negocio. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT n FROM Negocio n WHERE n.id = :id")
+    Optional<Negocio> bloquear(@Param("id") UUID id);
 
     @Query("SELECT n.nombre FROM Negocio n WHERE n.id = :id")
     Optional<String> buscarNombre(@Param("id") UUID id);
