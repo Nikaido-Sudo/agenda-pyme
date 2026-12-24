@@ -32,10 +32,10 @@ public class EmpleadoService {
 
     @Transactional
     public Usuario crear(UUID negocioId, @NotNull @Valid EmpleadoDatos datos) {
-        if (usuarios.buscarPorEmail(datos.email()).isPresent()) {
-            throw new RecursoDuplicadoException("No se puede crear una cuenta con ese correo");
+        if (usuarios.existsByNegocioIdAndNombreUsuario(negocioId, datos.usuario())) {
+            throw new RecursoDuplicadoException("Ya existe una cuenta con ese nombre de usuario");
         }
-        Usuario empleado = new Usuario(negocioId, datos.nombre(), datos.email(),
+        Usuario empleado = new Usuario(negocioId, datos.nombre(), datos.usuario(), datos.email(),
                 passwordEncoder.encode(datos.contrasenaInicial()), Rol.EMPLEADO);
         empleado.exigirCambioContrasena();
         usuarios.save(empleado);

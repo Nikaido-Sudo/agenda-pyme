@@ -1,7 +1,6 @@
 package cl.agendapyme;
 
-import cl.agendapyme.negocio.RegistroDatos;
-import cl.agendapyme.negocio.RegistroService;
+import cl.agendapyme.comun.Consola;
 import cl.agendapyme.seguridad.AutenticacionService;
 import cl.agendapyme.seguridad.CredencialesInvalidasException;
 import cl.agendapyme.seguridad.LoginDatos;
@@ -45,13 +44,13 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 @ExtendWith(OutputCaptureExtension.class)
 class RestablecerContrasenaTest {
 
-    private static final String OLVIDADA = "Clave-olvidada-1";
+    private static final String OLVIDADA = NegociosDePrueba.CONTRASENA;
     private static final String TEMPORAL = "Clave-temporal-2";
 
     @Autowired
     private WebApplicationContext contexto;
     @Autowired
-    private RegistroService registro;
+    private NegociosDePrueba negocios;
     @Autowired
     private EmpleadoService empleados;
     @Autowired
@@ -68,8 +67,8 @@ class RestablecerContrasenaTest {
     @BeforeEach
     void preparar() {
         api = MockMvcTester.from(contexto, constructor -> constructor.apply(springSecurity()).build());
-        admin = registro.registrar(new RegistroDatos("Barbería Central", "Ana", correo(), OLVIDADA));
-        empleado = empleados.crear(admin.getNegocioId(), new EmpleadoDatos("Luis", correo(), OLVIDADA));
+        admin = negocios.crear("Barbería Central");
+        empleado = empleados.crear(admin.getNegocioId(), new EmpleadoDatos("Luis", "luis", null, OLVIDADA));
     }
 
     @Test
@@ -90,7 +89,7 @@ class RestablecerContrasenaTest {
 
     @Test
     void soloSuPropioAdminPuedeRestablecerlaYConUnaClaveSegura() {
-        Usuario otroAdmin = registro.registrar(new RegistroDatos("Otro", "Eva", correo(), OLVIDADA));
+        Usuario otroAdmin = negocios.crear("Otro");
 
         assertThat(restablecerPorApi(otroAdmin, empleado.getId(), TEMPORAL)).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(restablecerPorApi(empleado, empleado.getId(), TEMPORAL)).hasStatus(HttpStatus.FORBIDDEN);
@@ -104,23 +103,23 @@ class RestablecerContrasenaTest {
 
     @Test
     void elComandoEntregaAlAdminUnaClaveTemporalQueNoLlegaAlLog(CapturedOutput log) throws Exception {
-        String salida = comando(admin.getEmail() + "\nSI\n");
+        String salida = comando(negocios.codigo(admin) + "\nSI\n");
 
-        assertThat(salida).contains("Barbería Central", "Ana");
+        assertThat(salida).contains("Barbería Central", "usuario: admin");
         Matcher clave = Pattern.compile("Contraseña temporal: (\\S+)").matcher(salida);
         assertThat(clave.find()).isTrue();
         assertThat(entrar(admin, clave.group(1)).isDebeCambiarContrasena()).isTrue();
         assertNoEntra(admin, OLVIDADA);
         assertThat(log.getAll()).contains("Contraseña de ADMIN restablecida").doesNotContain(clave.group(1));
-        assertThat(comando(admin.getEmail() + "\nSI\n")).doesNotContain(clave.group(1));
+        assertThat(comando(negocios.codigo(admin) + "\nSI\n")).doesNotContain(clave.group(1));
     }
 
     @Test
-    void elComandoNoCambiaNadaSinConfirmacionNiParaQuienNoEsAdmin() throws Exception {
-        assertThat(comando(admin.getEmail() + "\nno\n")).contains("Cancelado");
-        assertThat(comando(admin.getEmail() + "\n")).contains("Cancelado");
-        assertThat(comando(empleado.getEmail() + "\nSI\n")).contains("No hay un ADMIN");
-        assertThat(comando(correo() + "\nSI\n")).contains("No hay un ADMIN");
+    void elComandoNoCambiaNadaSinConfirmacionNiSiLaEmpresaNoExiste() throws Exception {
+        assertThat(comando(negocios.codigo(admin) + "\nno\n")).contains("Cancelado");
+        assertThat(comando(negocios.codigo(admin) + "\n")).contains("Cancelado");
+        assertThat(comando("no-existe\nSI\n")).contains("No hay una empresa");
+        assertThat(comando("")).contains("No hay una empresa");
 
         assertThat(entrar(admin, OLVIDADA)).isNotNull();
         assertThat(entrar(empleado, OLVIDADA)).isNotNull();
@@ -128,8 +127,8 @@ class RestablecerContrasenaTest {
 
     private String comando(String entrada) throws Exception {
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
-        new RestablecerAdminComando(restablecerAdmin).ejecutar(
-                new BufferedReader(new StringReader(entrada)), new PrintStream(salida, true, StandardCharsets.UTF_8));
+        new RestablecerAdminComando(restablecerAdmin).ejecutar(new Consola(
+                new BufferedReader(new StringReader(entrada)), new PrintStream(salida, true, StandardCharsets.UTF_8)));
         return salida.toString(StandardCharsets.UTF_8);
     }
 
@@ -141,14 +140,10 @@ class RestablecerContrasenaTest {
     }
 
     private Usuario entrar(Usuario usuario, String contrasena) {
-        return autenticacion.autenticar(new LoginDatos(usuario.getEmail(), contrasena));
+        return autenticacion.autenticar(new LoginDatos(negocios.codigo(usuario), usuario.getNombreUsuario(), contrasena));
     }
 
     private void assertNoEntra(Usuario usuario, String contrasena) {
         assertThatThrownBy(() -> entrar(usuario, contrasena)).isInstanceOf(CredencialesInvalidasException.class);
-    }
-
-    private static String correo() {
-        return UUID.randomUUID() + "@example.com";
     }
 }

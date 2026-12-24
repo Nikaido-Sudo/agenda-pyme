@@ -5,7 +5,6 @@ import { Clientes } from './paginas/Clientes';
 import { Empleados } from './paginas/Empleados';
 import { Horario } from './paginas/Horario';
 import { Ingresar } from './paginas/Ingresar';
-import { Registro } from './paginas/Registro';
 import { Servicios } from './paginas/Servicios';
 import { useSesion } from './sesion/Sesion';
 
@@ -17,7 +16,7 @@ export function App() {
     return (
       <Routes>
         <Route path="/ingresar" element={<Ingresar />} />
-        <Route path="/registro" element={<Registro />} />
+        <Route path="/ingresar/:empresa" element={<Ingresar />} />
         <Route path="*" element={<Navigate to="/ingresar" replace />} />
       </Routes>
     );

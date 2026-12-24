@@ -43,6 +43,8 @@ a:hover, .enlace:hover { text-decoration-color: currentColor; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.logo span { overflow: hidden; text-overflow: ellipsis; }
+.barra .logo { min-width: 0; max-width: 260px; }
 .logo svg { flex: none; width: 28px; }
 .logo rect { fill: var(--tinta); }
 .logo path { fill: none; stroke: var(--fondo); stroke-width: 2.4; stroke-linecap: round; }
@@ -151,6 +153,8 @@ form { display: grid; gap: 20px; }
 .acceso h1 { margin-bottom: 28px; }
 .acceso h1:has(+ .acceso-intro) { margin-bottom: 10px; }
 .acceso-intro { margin-bottom: 28px; color: var(--tenue); }
+.enlace-empresa { overflow-wrap: anywhere; }
+.enlace-empresa strong { color: var(--tinta); font-weight: 500; user-select: all; }
 .acceso-pie { margin-top: 20px; color: var(--tenue); font-size: 0.9375rem; }
 
 @media (min-width: 900px) {

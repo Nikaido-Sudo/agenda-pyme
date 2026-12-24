@@ -3,9 +3,12 @@ import { api, type Empleado } from '../api/cliente';
 import { Barra } from '../componentes/Barra';
 import { DetalleEmpleado } from '../componentes/DetalleEmpleado';
 import { FormularioEmpleado } from '../componentes/FormularioEmpleado';
+import { enlaceDeIngreso } from '../sesion/empresa';
+import { useSesion } from '../sesion/Sesion';
 
 /** Solo para el ADMIN, que no aparece en la lista: hay uno por negocio y no se administra desde aquí. */
 export function Empleados() {
+  const empresa = useSesion().sesion?.empresa;
   const [empleados, setEmpleados] = useState<Empleado[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState('');
@@ -46,7 +49,8 @@ export function Empleados() {
           <h1>Empleados</h1>
           <button type="button" className="boton" onClick={() => abrir('nuevo')}>Nuevo empleado</button>
         </div>
-        <p className="tenue" role="status">{aviso}</p>
+        {empresa && <p className="tenue enlace-empresa">Tu equipo ingresa en <strong>{enlaceDeIngreso(empresa)}</strong></p>}
+        <p role="status">{aviso}</p>
         {error && <p className="alerta" role="alert">{error}</p>}
         {!error && !empleados && <p className="tenue">Cargando empleados…</p>}
         {empleados?.length === 0 && <p className="vacio">Aún no hay empleados. Crea una cuenta para cada persona que atienda.</p>}
@@ -57,7 +61,7 @@ export function Empleados() {
                 <button type="button" className="servicio" onClick={() => abrir(e)}>
                   <span className="reserva-detalle">
                     <span className={e.activo ? 'reserva-cliente' : 'reserva-cliente tenue'}>{e.nombre}</span>
-                    <span className="tenue">{e.email}</span>
+                    <span className="tenue">{e.usuario}</span>
                   </span>
                   {!e.activo && <span className="reserva-estado">Inactivo</span>}
                   {e.activo && e.debeCambiarContrasena && <span className="reserva-estado">Contraseña inicial</span>}
@@ -68,7 +72,7 @@ export function Empleados() {
         )}
       </main>
       {abierto === 'nuevo' && (
-        <FormularioEmpleado alCerrar={() => setAbierto(null)} alGuardar={() => guardado('Empleado creado. Entrégale su correo y su contraseña inicial.')} />
+        <FormularioEmpleado alCerrar={() => setAbierto(null)} alGuardar={() => guardado('Empleado creado. Entrégale su usuario, su contraseña inicial y el enlace.')} />
       )}
       {abierto && abierto !== 'nuevo' && (
         <DetalleEmpleado empleado={abierto} alCerrar={() => setAbierto(null)} alGuardar={guardado} />

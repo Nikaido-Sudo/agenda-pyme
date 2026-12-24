@@ -1,14 +1,12 @@
 package cl.agendapyme.seguridad;
 
+import cl.agendapyme.comun.Consola;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintStream;
 import java.util.Optional;
 
 /** Comando interactivo del servidor. Ver docs/OPERACION.md. */
@@ -26,32 +24,26 @@ public class RestablecerAdminComando implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws IOException {
-        ejecutar(new BufferedReader(new InputStreamReader(System.in)), System.out);
+        ejecutar(Consola.delSistema());
     }
 
     /** La contraseña se escribe solo en la salida, nunca en el log. */
-    public void ejecutar(BufferedReader entrada, PrintStream salida) throws IOException {
-        salida.println("Restablecer la contraseña de un ADMIN. Antes, confirma su identidad (docs/OPERACION.md).");
-        Optional<RestablecerAdminService.Admin> admin = servicio.buscar(preguntar(entrada, salida, "Correo del ADMIN: "));
+    public void ejecutar(Consola consola) throws IOException {
+        consola.escribir("Restablecer la contraseña de un ADMIN. Antes, confirma su identidad (docs/OPERACION.md).");
+        String codigo = consola.preguntar("Código de la empresa: ");
+        Optional<RestablecerAdminService.Admin> admin = codigo == null ? Optional.empty() : servicio.buscar(codigo);
         if (admin.isEmpty()) {
-            salida.println("No hay un ADMIN con ese correo. No se cambió nada.");
+            consola.escribir("No hay una empresa con ese código. No se cambió nada.");
             return;
         }
-        salida.println("Negocio: " + admin.get().negocio());
-        salida.println("ADMIN:   " + admin.get().nombre());
-        if (!"SI".equals(preguntar(entrada, salida, "Escribe SI para restablecer su contraseña: "))) {
-            salida.println("Cancelado. No se cambió nada.");
+        consola.escribir("Empresa: " + admin.get().negocio());
+        consola.escribir("ADMIN:   " + admin.get().nombre() + " (usuario: " + admin.get().usuario() + ")");
+        if (!consola.confirmar("restablecer su contraseña")) {
+            consola.escribir("Cancelado. No se cambió nada.");
             return;
         }
         String temporal = servicio.restablecer(admin.get());
-        salida.println("Contraseña temporal: " + temporal);
-        salida.println("No se volverá a mostrar. El ADMIN deberá cambiarla al entrar.");
-    }
-
-    private static String preguntar(BufferedReader entrada, PrintStream salida, String pregunta) throws IOException {
-        salida.print(pregunta);
-        salida.flush();
-        String respuesta = entrada.readLine();
-        return respuesta == null ? "" : respuesta.strip();
+        consola.escribir("Contraseña temporal: " + temporal);
+        consola.escribir("No se volverá a mostrar. El ADMIN deberá cambiarla al entrar.");
     }
 }

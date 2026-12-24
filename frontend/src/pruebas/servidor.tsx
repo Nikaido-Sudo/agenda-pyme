@@ -30,7 +30,7 @@ export function simular(servidor: Servidor): Pedido[] {
 
 export function abrirCon(rol: Rol, ruta: string) {
   const expiraEn = new Date(Date.now() + 3_600_000).toISOString();
-  sessionStorage.setItem('agenda.sesion', JSON.stringify({ token: 't', expiraEn, nombre: 'Ana', rol, debeCambiarContrasena: false }));
+  sessionStorage.setItem('agenda.sesion', JSON.stringify({ token: 't', expiraEn, empresa: 'estudio-ana', negocio: 'Estudio Ana', nombre: 'Ana', rol, debeCambiarContrasena: false }));
   render(
     <MemoryRouter initialEntries={[ruta]}>
       <ProveedorSesion><App /></ProveedorSesion>

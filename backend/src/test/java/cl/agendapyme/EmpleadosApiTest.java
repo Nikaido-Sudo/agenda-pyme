@@ -1,7 +1,5 @@
 package cl.agendapyme;
 
-import cl.agendapyme.negocio.RegistroDatos;
-import cl.agendapyme.negocio.RegistroService;
 import cl.agendapyme.seguridad.TokenService;
 import cl.agendapyme.usuario.EmpleadoDatos;
 import cl.agendapyme.usuario.EmpleadoService;
@@ -39,7 +37,7 @@ class EmpleadosApiTest {
     @Autowired
     private WebApplicationContext contexto;
     @Autowired
-    private RegistroService registro;
+    private NegociosDePrueba negocios;
     @Autowired
     private EmpleadoService empleados;
     @Autowired
@@ -50,14 +48,12 @@ class EmpleadosApiTest {
     private MockMvcTester api;
     private Usuario admin;
     private String tokenAdmin;
-    private String email;
 
     @BeforeEach
     void preparar() {
         api = MockMvcTester.from(contexto, constructor -> constructor.apply(springSecurity()).build());
-        admin = registro.registrar(new RegistroDatos("Negocio", "Admin", correo(), "Clave-del-admin"));
+        admin = negocios.crear("Negocio");
         tokenAdmin = tokens.emitir(admin).token();
-        email = correo();
     }
 
     @Test
@@ -131,7 +127,7 @@ class EmpleadosApiTest {
 
     @Test
     void noSeAlcanzanLosEmpleadosDeOtroNegocio() {
-        Usuario otroAdmin = registro.registrar(new RegistroDatos("Otro", "Eva", correo(), "Clave-del-admin"));
+        Usuario otroAdmin = negocios.crear("Otro");
         UUID ajeno = crear(otroAdmin).getId();
 
         assertThat(consultar(tokenAdmin, "/api/empleados")).hasStatusOk().bodyJson().isEqualTo("[]");
@@ -144,7 +140,7 @@ class EmpleadosApiTest {
     void unEmpleadoVeSoloLosProfesionalesActivosDeSuNegocioYSinSusCorreos() {
         UUID id = crear(admin).getId();
         String token = token(cambiarContrasena(token(iniciarSesion(INICIAL)), INICIAL, PROPIA));
-        registro.registrar(new RegistroDatos("Otro", "Eva", correo(), "Clave-del-admin"));
+        negocios.crear("Otro");
 
         // Coincidencia exacta: ni gente de otro negocio ni datos de más.
         assertThat(consultar(token, "/api/profesionales")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
@@ -167,8 +163,8 @@ class EmpleadosApiTest {
 
         // Tampoco es posible escribiendo directo en la base.
         assertThatThrownBy(() -> jdbc.update("""
-                INSERT INTO usuario (negocio_id, nombre, email, password_hash, rol) VALUES (?, 'Otro', ?, 'x', 'ADMIN')
-                """, admin.getNegocioId(), correo())).isInstanceOf(DuplicateKeyException.class);
+                INSERT INTO usuario (negocio_id, nombre, nombre_usuario, password_hash, rol) VALUES (?, 'Otro', 'otro', 'x', 'ADMIN')
+                """, admin.getNegocioId())).isInstanceOf(DuplicateKeyException.class);
 
         // El ADMIN no es un empleado: no puede desactivarse y dejar el negocio sin acceso.
         assertThat(publicar(tokenAdmin, "/api/empleados/" + admin.getId() + "/desactivar", null))
@@ -183,24 +179,38 @@ class EmpleadosApiTest {
         assertThat(creado).bodyText().doesNotContain(INICIAL, "$2", "assword");
         assertThat(crearPorApi(tokenAdmin, "")).hasStatus(HttpStatus.CONFLICT);
         assertThat(publicar(tokenAdmin, "/api/empleados", """
-                {"nombre":"Luis","email":"%s","contrasenaInicial":"debil"}
-                """.formatted(correo()))).hasStatus(HttpStatus.BAD_REQUEST);
+                {"nombre":"Luis","usuario":"otro","contrasenaInicial":"debil"}
+                """)).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void elCorreoEsOpcionalYElUsuarioSoloSeRepiteEntreEmpresas() {
+        assertThat(crearPorApi(tokenAdmin, ",\"email\":\"\"")).hasStatus(HttpStatus.CREATED)
+                .bodyJson().extractingPath("$.email").isNull();
+        assertThat(crearPorApi(tokens.emitir(negocios.crear("Otro")).token(), ",\"email\":\"luis@example.com\""))
+                .hasStatus(HttpStatus.CREATED).bodyJson().extractingPath("$.email").isEqualTo("luis@example.com");
+
+        assertThat(crearPorApi(tokenAdmin, "")).hasStatus(HttpStatus.CONFLICT);
+        assertThat(publicar(tokenAdmin, "/api/empleados", """
+                {"nombre":"Luis","usuario":"luis vera","email":"no-es-correo","contrasenaInicial":"%s"}
+                """.formatted(INICIAL))).hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.errores").asMap().containsOnlyKeys("usuario", "email");
     }
 
     private Usuario crear(Usuario administrador) {
-        return empleados.crear(administrador.getNegocioId(), new EmpleadoDatos("Luis", email, INICIAL));
+        return empleados.crear(administrador.getNegocioId(), new EmpleadoDatos("Luis", "luis", null, INICIAL));
     }
 
     private MvcTestResult crearPorApi(String token, String extra) {
         return publicar(token, "/api/empleados", """
-                {"nombre":"Luis","email":"%s","contrasenaInicial":"%s"%s}
-                """.formatted(email, INICIAL, extra));
+                {"nombre":"Luis","usuario":"luis","contrasenaInicial":"%s"%s}
+                """.formatted(INICIAL, extra));
     }
 
     private MvcTestResult iniciarSesion(String contrasena) {
         return api.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
-                {"email":"%s","contrasena":"%s"}
-                """.formatted(email, contrasena)).exchange();
+                {"empresa":"%s","usuario":"luis","contrasena":"%s"}
+                """.formatted(negocios.codigo(admin), contrasena)).exchange();
     }
 
     private MvcTestResult cambiarContrasena(String token, String actual, String nueva) {
@@ -224,9 +234,5 @@ class EmpleadosApiTest {
     private static String token(MvcTestResult respuesta) {
         assertThat(respuesta).hasStatusOk();
         return JsonPath.read(new String(respuesta.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.token");
-    }
-
-    private static String correo() {
-        return UUID.randomUUID() + "@example.com";
     }
 }

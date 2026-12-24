@@ -10,6 +10,11 @@ import java.util.UUID;
 @Table(name = "usuario")
 public class Usuario {
 
+    /** Igual que el CHECK de la base de datos. */
+    public static final String FORMATO_NOMBRE_USUARIO = "[a-z0-9]+([._-][a-z0-9]+)*";
+    public static final String MENSAJE_NOMBRE_USUARIO =
+            "Usa solo letras sin tilde, números, puntos y guiones, sin espacios";
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -20,7 +25,12 @@ public class Usuario {
     @Column(nullable = false, length = 120)
     private String nombre;
 
-    @Column(nullable = false, length = 254)
+    /** Para iniciar sesión. Es único dentro del negocio. */
+    @Column(name = "nombre_usuario", nullable = false, updatable = false, length = 40)
+    private String nombreUsuario;
+
+    /** Dato de contacto, opcional. */
+    @Column(length = 254)
     private String email;
 
     @Column(name = "password_hash", nullable = false)
@@ -53,17 +63,24 @@ public class Usuario {
     }
 
     /** Recibe el hash de la contraseña, nunca la contraseña. */
-    public Usuario(UUID negocioId, String nombre, String email, String passwordHash, Rol rol) {
+    public Usuario(UUID negocioId, String nombre, String nombreUsuario, String email,
+                   String passwordHash, Rol rol) {
         this.negocioId = negocioId;
         this.nombre = nombre;
+        this.nombreUsuario = normalizarNombreUsuario(nombreUsuario);
         this.email = normalizarEmail(email);
         this.passwordHash = passwordHash;
         this.rol = rol;
     }
 
-    /** Los correos se guardan y buscan sin espacios y en minúsculas. */
+    /** Se guarda y busca sin espacios alrededor y en minúsculas. */
+    public static String normalizarNombreUsuario(String nombreUsuario) {
+        return nombreUsuario == null ? null : nombreUsuario.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** Un correo vacío es lo mismo que no tenerlo. */
     public static String normalizarEmail(String email) {
-        return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        return email == null || email.isBlank() ? null : email.strip().toLowerCase(Locale.ROOT);
     }
 
     public boolean estaBloqueado(Instant ahora) {
@@ -121,6 +138,7 @@ public class Usuario {
     public UUID getId() { return id; }
     public UUID getNegocioId() { return negocioId; }
     public String getNombre() { return nombre; }
+    public String getNombreUsuario() { return nombreUsuario; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public Rol getRol() { return rol; }

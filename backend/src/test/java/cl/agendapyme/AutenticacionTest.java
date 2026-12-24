@@ -1,7 +1,5 @@
 package cl.agendapyme;
 
-import cl.agendapyme.negocio.RegistroDatos;
-import cl.agendapyme.negocio.RegistroService;
 import cl.agendapyme.seguridad.AutenticacionService;
 import cl.agendapyme.seguridad.CredencialesInvalidasException;
 import cl.agendapyme.seguridad.LoginDatos;
@@ -17,7 +15,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Collections;
-import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 
@@ -36,23 +33,23 @@ class AutenticacionTest {
     private AutenticacionService autenticacion;
 
     @Autowired
-    private RegistroService registro;
+    private NegociosDePrueba negocios;
 
     @Autowired
     private JdbcTemplate jdbc;
 
-    private String email;
+    private String empresa;
     private Usuario admin;
 
     @BeforeEach
     void registrarNegocio() {
-        email = UUID.randomUUID() + "@example.com";
-        admin = registro.registrar(new RegistroDatos("Negocio", "Ana", email, CORRECTA));
+        admin = negocios.crear("Negocio");
+        empresa = negocios.codigo(admin);
     }
 
     @Test
     void conCredencialesCorrectasDevuelveElUsuarioYSuNegocio() {
-        Usuario usuario = autenticacion.autenticar(new LoginDatos(" " + email.toUpperCase(), CORRECTA));
+        Usuario usuario = autenticacion.autenticar(new LoginDatos(" " + empresa.toUpperCase(), "Admin ", CORRECTA));
 
         assertThat(usuario.getId()).isEqualTo(admin.getId());
         assertThat(usuario.getNegocioId()).isEqualTo(admin.getNegocioId());
@@ -66,7 +63,7 @@ class AutenticacionTest {
         fallar();
 
         assertThat(bloqueadoHasta()).isCloseTo(Instant.now().plus(Duration.ofMinutes(30)), within(Duration.ofMinutes(1)));
-        assertRechazado(email, CORRECTA);
+        assertRechazado(CORRECTA);
     }
 
     @Test
@@ -78,7 +75,7 @@ class AutenticacionTest {
 
         fallar();
         fallar();
-        assertThat(autenticacion.autenticar(new LoginDatos(email, CORRECTA))).isNotNull();
+        assertThat(autenticacion.autenticar(new LoginDatos(empresa, "admin", CORRECTA))).isNotNull();
         assertThat(bloqueadoHasta()).isNull();
     }
 
@@ -86,17 +83,17 @@ class AutenticacionTest {
     void unInicioExitosoReiniciaElContador() {
         fallar();
         fallar();
-        autenticacion.autenticar(new LoginDatos(email, CORRECTA));
+        autenticacion.autenticar(new LoginDatos(empresa, "admin", CORRECTA));
         fallar();
         fallar();
 
-        assertThat(autenticacion.autenticar(new LoginDatos(email, CORRECTA))).isNotNull();
+        assertThat(autenticacion.autenticar(new LoginDatos(empresa, "admin", CORRECTA))).isNotNull();
     }
 
     @Test
     void losIntentosSimultaneosSeCuentanTodos() throws Exception {
         Callable<Throwable> intento = () -> catchThrowable(
-                () -> autenticacion.autenticar(new LoginDatos(email, INCORRECTA)));
+                () -> autenticacion.autenticar(new LoginDatos(empresa, "admin", INCORRECTA)));
         try (var hilos = Executors.newFixedThreadPool(3)) {
             for (var resultado : hilos.invokeAll(Collections.nCopies(3, intento))) {
                 assertThat(resultado.get()).isInstanceOf(CredencialesInvalidasException.class);
@@ -110,31 +107,49 @@ class AutenticacionTest {
     void unUsuarioInactivoNoPuedeEntrar() {
         jdbc.update("UPDATE usuario SET activo = FALSE WHERE id = ?", admin.getId());
 
-        assertRechazado(email, CORRECTA);
+        assertRechazado(CORRECTA);
     }
 
     @Test
     void elUsuarioDeUnNegocioInactivoNoPuedeEntrar() {
         jdbc.update("UPDATE negocio SET activo = FALSE WHERE id = ?", admin.getNegocioId());
 
-        assertRechazado(email, CORRECTA);
+        assertRechazado(CORRECTA);
     }
 
     @Test
-    void elErrorNoRevelaSiElCorreoExiste() {
-        Throwable inexistente = catchThrowable(() -> autenticacion.autenticar(
-                new LoginDatos(UUID.randomUUID() + "@example.com", CORRECTA)));
-        Throwable claveMala = catchThrowable(() -> autenticacion.autenticar(new LoginDatos(email, INCORRECTA)));
+    void elErrorNoRevelaSiLaEmpresaOElUsuarioExisten() {
+        String claveMala = error(empresa, "admin", INCORRECTA);
 
-        assertThat(inexistente).isInstanceOf(CredencialesInvalidasException.class).hasMessage(claveMala.getMessage());
+        assertThat(error(empresa, "no-existe", CORRECTA)).isEqualTo(claveMala);
+        assertThat(error("no-existe", "admin", CORRECTA)).isEqualTo(claveMala);
+    }
+
+    @Test
+    void elMismoUsuarioEnDosEmpresasSonCuentasDistintas() {
+        Usuario otro = negocios.crear("Otra");
+        for (int i = 0; i < 3; i++) {
+            fallar();
+        }
+
+        // Bloquear la cuenta de una empresa no afecta a la de la otra.
+        assertThat(autenticacion.autenticar(new LoginDatos(negocios.codigo(otro), "admin", CORRECTA)).getId())
+                .isEqualTo(otro.getId());
+        assertRechazado(CORRECTA);
+    }
+
+    private String error(String codigo, String usuario, String contrasena) {
+        Throwable error = catchThrowable(() -> autenticacion.autenticar(new LoginDatos(codigo, usuario, contrasena)));
+        assertThat(error).isInstanceOf(CredencialesInvalidasException.class);
+        return error.getMessage();
     }
 
     private void fallar() {
-        assertRechazado(email, INCORRECTA);
+        assertRechazado(INCORRECTA);
     }
 
-    private void assertRechazado(String correo, String contrasena) {
-        assertThat(catchThrowable(() -> autenticacion.autenticar(new LoginDatos(correo, contrasena))))
+    private void assertRechazado(String contrasena) {
+        assertThat(catchThrowable(() -> autenticacion.autenticar(new LoginDatos(empresa, "admin", contrasena))))
                 .isInstanceOf(CredencialesInvalidasException.class);
     }
 

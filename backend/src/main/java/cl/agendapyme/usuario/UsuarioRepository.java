@@ -2,14 +2,12 @@ package cl.agendapyme.usuario;
 
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
-import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Repositorio sin findById: toda búsqueda exige el negocio, salvo la del inicio de sesión. */
+/** Repositorio sin findById: toda búsqueda exige el negocio. */
 public interface UsuarioRepository extends Repository<Usuario, UUID> {
 
     Usuario save(Usuario usuario);
@@ -24,18 +22,12 @@ public interface UsuarioRepository extends Repository<Usuario, UUID> {
 
     List<Usuario> findByNegocioIdAndActivoTrueOrderByNombreAsc(UUID negocioId);
 
-    @Query("SELECT u.email FROM Usuario u WHERE u.id = :id AND u.negocioId = :negocioId")
-    Optional<String> buscarEmail(@Param("id") UUID id, @Param("negocioId") UUID negocioId);
-
-    /**
-     * Las consultas por correo son las únicas sin negocio: al registrarse o iniciar sesión aún no se conoce.
-     * El correo es único en todo el sistema y debe venir normalizado.
-     */
-    @Query("SELECT u FROM Usuario u WHERE lower(u.email) = :email")
-    Optional<Usuario> buscarPorEmail(@Param("email") String emailNormalizado);
+    boolean existsByNegocioIdAndNombreUsuario(UUID negocioId, String nombreUsuario);
 
     /** Bloquea la fila, para que intentos de inicio de sesión simultáneos se cuenten uno por uno. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT u FROM Usuario u WHERE lower(u.email) = :email")
-    Optional<Usuario> buscarPorEmailParaActualizar(@Param("email") String emailNormalizado);
+    Optional<Usuario> findByNegocioIdAndNombreUsuario(UUID negocioId, String nombreUsuario);
+
+    /** Solo sirve para el ADMIN, que es único en cada negocio. */
+    Optional<Usuario> findByNegocioIdAndRol(UUID negocioId, Rol rol);
 }

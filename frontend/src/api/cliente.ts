@@ -5,6 +5,10 @@ export type Rol = 'ADMIN' | 'EMPLEADO';
 export interface Sesion {
   token: string;
   expiraEn: string;
+  /** Código de la empresa, el de su enlace. */
+  empresa: string;
+  /** Nombre de la empresa. */
+  negocio: string;
   nombre: string;
   rol: Rol;
   debeCambiarContrasena: boolean;
@@ -70,7 +74,8 @@ export interface Profesional {
 export interface Empleado {
   id: string;
   nombre: string;
-  email: string;
+  usuario: string;
+  email: string | null;
   activo: boolean;
   /** Todavía usa la contraseña que le asignó el ADMIN. */
   debeCambiarContrasena: boolean;
@@ -96,13 +101,6 @@ export interface Tramo {
 }
 
 export type Cierre = 'cancelar' | 'completar' | 'no-asistio';
-
-export interface RegistroDatos {
-  nombreNegocio: string;
-  nombreUsuario: string;
-  email: string;
-  contrasena: string;
-}
 
 /** Error listo para mostrar. `errores` trae el motivo por cada campo inválido y `codigo`, la regla de negocio. */
 export class ErrorApi extends Error {
@@ -133,7 +131,7 @@ export function avisarFinDeSesion(accion: () => void) {
 interface Opciones {
   metodo?: 'GET' | 'POST' | 'PUT';
   cuerpo?: unknown;
-  /** Sin token: registro e inicio de sesión. */
+  /** Sin token: inicio de sesión. */
   publico?: boolean;
 }
 
@@ -179,9 +177,8 @@ export function pareceRut(texto: string): boolean {
 }
 
 export const api = {
-  ingresar: (email: string, contrasena: string) =>
-    pedir<Sesion>('/auth/login', { metodo: 'POST', cuerpo: { email, contrasena }, publico: true }),
-  registrar: (datos: RegistroDatos) => pedir<void>('/auth/registro', { metodo: 'POST', cuerpo: datos, publico: true }),
+  ingresar: (empresa: string, usuario: string, contrasena: string) =>
+    pedir<Sesion>('/auth/login', { metodo: 'POST', cuerpo: { empresa, usuario, contrasena }, publico: true }),
   cambiarContrasena: (actual: string, nueva: string) =>
     pedir<Sesion>('/auth/cambiar-contrasena', { metodo: 'POST', cuerpo: { actual, nueva } }),
   /** Fechas AAAA-MM-DD, ambas incluidas. */
@@ -197,7 +194,7 @@ export const api = {
   profesionales: () => pedir<Profesional[]>('/profesionales'),
   /** Todo lo de empleados exige ser ADMIN. */
   empleados: () => pedir<Empleado[]>('/empleados'),
-  crearEmpleado: (datos: { nombre: string; email: string; contrasenaInicial: string }) =>
+  crearEmpleado: (datos: { nombre: string; usuario: string; email: string; contrasenaInicial: string }) =>
     pedir<Empleado>('/empleados', { metodo: 'POST', cuerpo: datos }),
   activarEmpleado: (id: string) => pedir<void>(`/empleados/${id}/activar`, { metodo: 'POST' }),
   /** También le cierra las sesiones, igual que restablecer su contraseña. */

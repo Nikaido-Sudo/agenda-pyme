@@ -2,8 +2,6 @@ package cl.agendapyme;
 
 import cl.agendapyme.cliente.ClienteDatos;
 import cl.agendapyme.cliente.ClienteService;
-import cl.agendapyme.negocio.RegistroDatos;
-import cl.agendapyme.negocio.RegistroService;
 import cl.agendapyme.seguridad.TokenService;
 import cl.agendapyme.servicio.ServicioDatos;
 import cl.agendapyme.servicio.ServicioService;
@@ -47,7 +45,7 @@ class AislamientoApiTest {
     @Autowired
     private WebApplicationContext contexto;
     @Autowired
-    private RegistroService registro;
+    private NegociosDePrueba negocios;
     @Autowired
     private UsuarioRepository usuarios;
     @Autowired
@@ -76,7 +74,7 @@ class AislamientoApiTest {
         negocioB = registrar("Negocio B").getNegocioId();
         adminA = tokens.emitir(a).token();
         empleadoA = tokens.emitir(usuarios.save(
-                new Usuario(negocioA, "Empleado", correo(), "sin-clave", Rol.EMPLEADO))).token();
+                new Usuario(negocioA, "Empleado", "empleado", null, "sin-clave", Rol.EMPLEADO))).token();
         clienteB = clientes.crear(negocioB, new ClienteDatos("Bruno", "22222222-2", null, null, null)).getId();
         servicioB = servicios.crear(negocioB, new ServicioDatos("Masaje", 60, 25_000)).getId();
     }
@@ -228,10 +226,6 @@ class AislamientoApiTest {
     }
 
     private Usuario registrar(String nombre) {
-        return registro.registrar(new RegistroDatos(nombre, "Admin", correo(), "Clave-de-prueba"));
-    }
-
-    private static String correo() {
-        return UUID.randomUUID() + "@example.com";
+        return negocios.crear(nombre);
     }
 }

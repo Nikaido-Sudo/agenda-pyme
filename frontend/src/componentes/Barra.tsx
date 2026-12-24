@@ -8,7 +8,7 @@ export function Barra() {
   const { sesion, salir } = useSesion();
   return (
     <header className="barra">
-      <Logo />
+      <Logo nombre={sesion?.negocio} />
       <nav className="menu" aria-label="Secciones">
         <NavLink to="/" end>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v3M15.5 4v3" /></svg>

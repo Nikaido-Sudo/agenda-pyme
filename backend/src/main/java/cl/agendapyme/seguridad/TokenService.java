@@ -1,5 +1,6 @@
 package cl.agendapyme.seguridad;
 
+import cl.agendapyme.negocio.NegocioRepository;
 import cl.agendapyme.usuario.Usuario;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -26,10 +27,12 @@ public class TokenService {
 
     private final JwtEncoder encoder;
     private final JwtPropiedades propiedades;
+    private final NegocioRepository negocios;
 
-    public TokenService(JwtEncoder encoder, JwtPropiedades propiedades) {
+    public TokenService(JwtEncoder encoder, JwtPropiedades propiedades, NegocioRepository negocios) {
         this.encoder = encoder;
         this.propiedades = propiedades;
+        this.negocios = negocios;
     }
 
     public Sesion emitir(Usuario usuario) {
@@ -45,7 +48,9 @@ public class TokenService {
                 .build();
         JwsHeader encabezado = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = encoder.encode(JwtEncoderParameters.from(encabezado, datos)).getTokenValue();
-        return new Sesion(token, expiraEn, usuario.getNombre(), usuario.getRol(),
+        String empresa = negocios.buscarCodigo(usuario.getNegocioId()).orElseThrow();
+        String negocio = negocios.buscarNombre(usuario.getNegocioId()).orElseThrow();
+        return new Sesion(token, expiraEn, empresa, negocio, usuario.getNombre(), usuario.getRol(),
                 usuario.isDebeCambiarContrasena());
     }
 
