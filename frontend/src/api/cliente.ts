@@ -79,6 +79,13 @@ export interface ReservaDatos {
   version?: number;
 }
 
+/** Día: 1 = lunes, 7 = domingo. Horas "HH:mm". */
+export interface Tramo {
+  diaSemana: number;
+  apertura: string;
+  cierre: string;
+}
+
 export type Cierre = 'cancelar' | 'completar' | 'no-asistio';
 
 export interface RegistroDatos {
@@ -175,6 +182,9 @@ export const api = {
   modificarReserva: (id: string, datos: ReservaDatos) =>
     pedir<Reserva>(`/reservas/${id}`, { metodo: 'PUT', cuerpo: datos }),
   cerrarReserva: (id: string, accion: Cierre) => pedir<Reserva>(`/reservas/${id}/${accion}`, { metodo: 'POST' }),
+  horario: () => pedir<{ tramos: Tramo[] }>('/horario'),
+  /** Reemplaza la semana completa. Exige ser ADMIN. */
+  guardarHorario: (tramos: Tramo[]) => pedir<{ tramos: Tramo[] }>('/horario', { metodo: 'PUT', cuerpo: { tramos } }),
   profesionales: () => pedir<Profesional[]>('/profesionales'),
   serviciosActivos: () => pedir<Servicio[]>('/servicios?soloActivos=true'),
   /** Incluye los inactivos. Crear, modificar, activar y desactivar exigen ser ADMIN. */
