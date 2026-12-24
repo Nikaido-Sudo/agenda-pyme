@@ -62,7 +62,7 @@ cd frontend && npm run dev           # http://127.0.0.1:5173, necesita el backen
 - Hecho: gestión de empleados con contraseña inicial de cambio obligatorio, un solo ADMIN por negocio (V4), cierre inmediato de sesiones y restablecimiento de contraseñas (`EmpleadosApiTest`, `RestablecerContrasenaTest`).
 - Hecho: horario de atención con varios tramos por día, sin cruces (V5), que se guarda por semana completa (`HorarioApiTest`).
 - Hecho: reservas con bitácora de auditoría inmutable (V6), excepciones del ADMIN y tolerancia de 15 minutos (`ReservasApiTest`). Con esto el backend cubre las funciones de la v1.
-- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso, registro del negocio, cambio de contraseña, agenda del día (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`), y horario de atención (`horario.test.tsx`). Falta: vista semanal y filtro por profesional en la agenda, empleados y bitácora.
+- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso, registro del negocio, cambio de contraseña, agenda por día y semana con filtro por profesional (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`), y horario de atención (`horario.test.tsx`). Falta: empleados y bitácora.
 
 Reglas de la API:
 - `negocioId` sale siempre de `UsuarioActual` (el JWT), nunca de la URL ni del cuerpo de la solicitud.
