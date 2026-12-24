@@ -354,6 +354,11 @@ input.control { flex: 1 1 130px; font-size: 1rem; }
 .datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; margin: 0; }
 .datos dt { color: var(--tenue); }
 .datos dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.bitacora { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.bitacora li { padding-left: 14px; border-left: 2px solid var(--linea); overflow-wrap: anywhere; }
+.bitacora p { margin: 0; }
+.bitacora .tenue, .bitacora-dato { font-size: 0.875rem; }
+.bitacora .tenue { margin-bottom: 4px; }
 
 .resultados { display: grid; margin-top: 4px; padding: 4px; border: 1px solid var(--linea); border-radius: var(--radio); }
 .resultados button { width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
