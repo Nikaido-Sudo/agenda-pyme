@@ -1,0 +1,115 @@
+/** Único lugar que habla con el backend. */
+
+export type Rol = 'ADMIN' | 'EMPLEADO';
+
+export interface Sesion {
+  token: string;
+  expiraEn: string;
+  nombre: string;
+  rol: Rol;
+  debeCambiarContrasena: boolean;
+}
+
+export interface Reserva {
+  id: string;
+  clienteId: string;
+  clienteNombre: string;
+  servicioId: string;
+  servicioNombre: string;
+  profesionalId: string;
+  profesionalNombre: string;
+  inicio: string;
+  fin: string;
+  precioClp: number;
+  estado: 'AGENDADA' | 'COMPLETADA' | 'CANCELADA' | 'NO_ASISTIO';
+  notas: string | null;
+  version: number;
+}
+
+export interface RegistroDatos {
+  nombreNegocio: string;
+  nombreUsuario: string;
+  email: string;
+  contrasena: string;
+}
+
+/** Error listo para mostrar. `errores` trae el motivo por cada campo inválido y `codigo`, la regla de negocio. */
+export class ErrorApi extends Error {
+  readonly estado: number;
+  readonly codigo: string | undefined;
+  readonly errores: Record<string, string>;
+
+  constructor(estado: number, mensaje: string, codigo?: string, errores: Record<string, string> = {}) {
+    super(mensaje);
+    this.estado = estado;
+    this.codigo = codigo;
+    this.errores = errores;
+  }
+}
+
+let token: string | null = null;
+let alTerminarSesion: () => void = () => {};
+
+export function usarToken(nuevo: string | null) {
+  token = nuevo;
+}
+
+/** Registra qué hacer cuando el backend rechaza el token (vencido, usuario desactivado o contraseña cambiada). */
+export function avisarFinDeSesion(accion: () => void) {
+  alTerminarSesion = accion;
+}
+
+interface Opciones {
+  metodo?: 'GET' | 'POST' | 'PUT';
+  cuerpo?: unknown;
+  /** Sin token: registro e inicio de sesión. */
+  publico?: boolean;
+}
+
+async function pedir<T>(ruta: string, { metodo = 'GET', cuerpo, publico = false }: Opciones = {}): Promise<T> {
+  const encabezados: Record<string, string> = {};
+  if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
+  if (token && !publico) encabezados['Authorization'] = `Bearer ${token}`;
+
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`/api${ruta}`, {
+      method: metodo,
+      headers: encabezados,
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+  } catch {
+    throw new ErrorApi(0, 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.');
+  }
+
+  if (respuesta.ok) {
+    const texto = await respuesta.text();
+    return (texto ? JSON.parse(texto) : undefined) as T;
+  }
+  // Spring agrega este encabezado cuando rechaza el token, no cuando la contraseña es incorrecta.
+  if (respuesta.status === 401 && respuesta.headers.has('WWW-Authenticate')) {
+    alTerminarSesion();
+    throw new ErrorApi(401, 'Tu sesión terminó. Vuelve a ingresar.');
+  }
+  if (respuesta.status >= 500) {
+    throw new ErrorApi(respuesta.status, 'El servidor no está disponible. Inténtalo de nuevo en un momento.');
+  }
+  const problema = (await respuesta.json().catch(() => ({}))) as {
+    detail?: string;
+    codigo?: string;
+    errores?: Record<string, string>;
+  };
+  const mensaje = respuesta.status === 403 ? 'No tienes permiso para hacer esto.' : problema.detail;
+  throw new ErrorApi(respuesta.status, mensaje ?? 'No se pudo completar la acción.', problema.codigo, problema.errores);
+}
+
+export const api = {
+  ingresar: (email: string, contrasena: string) =>
+    pedir<Sesion>('/auth/login', { metodo: 'POST', cuerpo: { email, contrasena }, publico: true }),
+  registrar: (datos: RegistroDatos) => pedir<void>('/auth/registro', { metodo: 'POST', cuerpo: datos, publico: true }),
+  cambiarContrasena: (actual: string, nueva: string) =>
+    pedir<Sesion>('/auth/cambiar-contrasena', { metodo: 'POST', cuerpo: { actual, nueva } }),
+  /** Fechas AAAA-MM-DD, ambas incluidas. */
+  reservas: (desde: string, hasta: string) =>
+    pedir<Reserva[]>(`/reservas?${new URLSearchParams({ desde, hasta })}`),
+};
