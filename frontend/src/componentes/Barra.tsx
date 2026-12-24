@@ -31,6 +31,7 @@ export function Barra() {
         </summary>
         <div className="cuenta-menu">
           <p>{sesion?.rol === 'ADMIN' ? 'Administrador' : 'Empleado'}</p>
+          {sesion?.rol === 'ADMIN' && <Link to="/empleados">Empleados</Link>}
           <Link to="/horario">Horario de atención</Link>
           <Link to="/contrasena">Cambiar contraseña</Link>
           <button type="button" onClick={salir}>Salir</button>

@@ -67,6 +67,15 @@ export interface Profesional {
   propio: boolean;
 }
 
+export interface Empleado {
+  id: string;
+  nombre: string;
+  email: string;
+  activo: boolean;
+  /** Todavía usa la contraseña que le asignó el ADMIN. */
+  debeCambiarContrasena: boolean;
+}
+
 export interface ReservaDatos {
   clienteId: string;
   servicioId: string;
@@ -186,6 +195,15 @@ export const api = {
   /** Reemplaza la semana completa. Exige ser ADMIN. */
   guardarHorario: (tramos: Tramo[]) => pedir<{ tramos: Tramo[] }>('/horario', { metodo: 'PUT', cuerpo: { tramos } }),
   profesionales: () => pedir<Profesional[]>('/profesionales'),
+  /** Todo lo de empleados exige ser ADMIN. */
+  empleados: () => pedir<Empleado[]>('/empleados'),
+  crearEmpleado: (datos: { nombre: string; email: string; contrasenaInicial: string }) =>
+    pedir<Empleado>('/empleados', { metodo: 'POST', cuerpo: datos }),
+  activarEmpleado: (id: string) => pedir<void>(`/empleados/${id}/activar`, { metodo: 'POST' }),
+  /** También le cierra las sesiones, igual que restablecer su contraseña. */
+  desactivarEmpleado: (id: string) => pedir<void>(`/empleados/${id}/desactivar`, { metodo: 'POST' }),
+  restablecerContrasena: (id: string, contrasenaInicial: string) =>
+    pedir<void>(`/empleados/${id}/restablecer-contrasena`, { metodo: 'POST', cuerpo: { contrasenaInicial } }),
   serviciosActivos: () => pedir<Servicio[]>('/servicios?soloActivos=true'),
   /** Incluye los inactivos. Crear, modificar, activar y desactivar exigen ser ADMIN. */
   servicios: () => pedir<Servicio[]>('/servicios'),
