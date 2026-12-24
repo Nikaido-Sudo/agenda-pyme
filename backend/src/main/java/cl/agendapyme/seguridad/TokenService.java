@@ -35,6 +35,7 @@ public class TokenService {
         this.negocios = negocios;
     }
 
+    /** Crea y firma el token del usuario, y lo entrega junto con los datos que muestra la pantalla. */
     public Sesion emitir(Usuario usuario) {
         Instant ahora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Instant expiraEn = ahora.plus(propiedades.duracion());
@@ -62,6 +63,7 @@ public class TokenService {
         return UUID.fromString(jwt.getClaimAsString(NEGOCIO));
     }
 
+    /** Indica si el token es de la versión de sesión vigente. Al subir la versión del usuario, sus tokens anteriores dejan de servir. */
     static boolean esVersion(Jwt jwt, int version) {
         return jwt.getClaim(VERSION) instanceof Number numero && numero.longValue() == version;
     }

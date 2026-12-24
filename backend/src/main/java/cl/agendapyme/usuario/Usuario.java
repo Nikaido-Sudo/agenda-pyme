@@ -6,6 +6,12 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
 
+/**
+ * Cuenta de una persona en un negocio, ADMIN o EMPLEADO. Cada objeto es una fila de la tabla {@code usuario}.
+ *
+ * <p>También guarda lo necesario para la seguridad del acceso: intentos fallidos, bloqueo, cambio de contraseña
+ * pendiente y versión de sesión. No se borra: cuando alguien deja de trabajar en el negocio, se desactiva.
+ */
 @Entity
 @Table(name = "usuario")
 public class Usuario {
@@ -19,9 +25,11 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Negocio al que pertenece. updatable = false: nunca cambia de negocio. */
     @Column(name = "negocio_id", nullable = false, updatable = false)
     private UUID negocioId;
 
+    /** Nombre de la persona, visible en la agenda. No sirve para ingresar. */
     @Column(nullable = false, length = 120)
     private String nombre;
 
@@ -33,25 +41,32 @@ public class Usuario {
     @Column(length = 254)
     private String email;
 
+    /** Hash de la contraseña (BCrypt). La contraseña original no se guarda y no se puede recuperar a partir de él. */
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    /** La base de datos permite un solo ADMIN por negocio. */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Rol rol;
 
+    /** Una cuenta inactiva no puede ingresar ni atender reservas nuevas. */
     @Column(nullable = false)
     private boolean activo = true;
 
+    /** Contraseñas incorrectas seguidas. Vuelve a 0 al ingresar bien o al bloquearse la cuenta. */
     @Column(name = "intentos_fallidos", nullable = false)
     private int intentosFallidos;
 
+    /** Hasta cuándo se rechaza el ingreso. Vacía si la cuenta no se ha bloqueado desde el último ingreso. */
     @Column(name = "bloqueado_hasta")
     private Instant bloqueadoHasta;
 
+    /** Con una contraseña asignada por otra persona es true, y hasta cambiarla no puede hacer nada más. */
     @Column(name = "debe_cambiar_contrasena", nullable = false)
     private boolean debeCambiarContrasena;
 
+    /** Va dentro del token (JWT). Al aumentarla, los tokens emitidos antes dejan de servir. */
     @Column(name = "version_sesion", nullable = false)
     private int versionSesion;
 
@@ -83,6 +98,7 @@ public class Usuario {
         return email == null || email.isBlank() ? null : email.strip().toLowerCase(Locale.ROOT);
     }
 
+    /** Indica si el bloqueo por intentos fallidos sigue vigente. */
     public boolean estaBloqueado(Instant ahora) {
         return bloqueadoHasta != null && ahora.isBefore(bloqueadoHasta);
     }
@@ -96,11 +112,13 @@ public class Usuario {
         }
     }
 
+    /** Borra los intentos fallidos y el bloqueo ya vencido. */
     public void registrarInicioExitoso() {
         intentosFallidos = 0;
         bloqueadoHasta = null;
     }
 
+    /** Obliga a cambiar la contraseña al ingresar. Se usa cuando la asignó otra persona. */
     public void exigirCambioContrasena() {
         debeCambiarContrasena = true;
     }
@@ -120,6 +138,7 @@ public class Usuario {
         bloqueadoHasta = null;
     }
 
+    /** Permite volver a ingresar. Las sesiones anteriores siguen sin servir. */
     public void activar() {
         activo = true;
     }
@@ -130,6 +149,7 @@ public class Usuario {
         versionSesion++;
     }
 
+    /** JPA lo llama solo, justo antes de insertar la fila. */
     @PrePersist
     void alCrear() {
         creadoEn = Instant.now();

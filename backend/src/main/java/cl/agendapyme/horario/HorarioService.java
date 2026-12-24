@@ -15,6 +15,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
+/** Horario semanal del negocio: lo guarda y responde si está abierto en un período, para las reservas. */
 @Service
 @Validated
 @Transactional(readOnly = true)
@@ -28,10 +29,12 @@ public class HorarioService {
         this.negocios = negocios;
     }
 
+    /** Tramos de toda la semana, ordenados por día y hora de apertura. */
     public List<HorarioAtencion> obtener(UUID negocioId) {
         return horarios.findByNegocioIdOrderByDiaSemanaAscHoraAperturaAsc(negocioId);
     }
 
+    /** Zona horaria del negocio. Las fechas se guardan como Instant y con ella se convierten a la hora local. */
     public ZoneId zona(UUID negocioId) {
         return negocios.buscarZonaHoraria(negocioId).map(ZoneId::of)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Negocio"));

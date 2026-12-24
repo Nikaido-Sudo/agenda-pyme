@@ -14,7 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 import java.util.UUID;
 
-/** Solo alcanza a los usuarios EMPLEADO del negocio: el ADMIN queda fuera de estas operaciones. */
+/** Cuentas de los empleados. Solo alcanza a los usuarios EMPLEADO del negocio: el ADMIN queda fuera de estas operaciones. */
 @Service
 @Validated
 @Transactional(readOnly = true)
@@ -30,6 +30,7 @@ public class EmpleadoService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** Crea la cuenta con una contraseña inicial de cambio obligatorio. Se guarda solo su hash, nunca la contraseña. */
     @Transactional
     public Usuario crear(UUID negocioId, @NotNull @Valid EmpleadoDatos datos) {
         if (usuarios.existsByNegocioIdAndNombreUsuario(negocioId, datos.usuario())) {
@@ -43,10 +44,12 @@ public class EmpleadoService {
         return empleado;
     }
 
+    /** Todos los empleados, activos e inactivos, por orden alfabético. */
     public List<Usuario> listar(UUID negocioId) {
         return usuarios.findByNegocioIdAndRolOrderByNombreAsc(negocioId, Rol.EMPLEADO);
     }
 
+    /** Permite que el empleado vuelva a ingresar. Debe iniciar sesión de nuevo. */
     @Transactional
     public void activar(UUID negocioId, UUID empleadoId) {
         obtener(negocioId, empleadoId).activar();
@@ -67,6 +70,7 @@ public class EmpleadoService {
         log.info("Contraseña de empleado restablecida: usuario={}, negocio={}", empleadoId, negocioId);
     }
 
+    /** Busca al empleado en el negocio y bloquea su fila. Con el id del ADMIN no encuentra nada, porque filtra por rol. */
     private Usuario obtener(UUID negocioId, UUID empleadoId) {
         return usuarios.findByIdAndNegocioIdAndRol(empleadoId, negocioId, Rol.EMPLEADO)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Empleado"));

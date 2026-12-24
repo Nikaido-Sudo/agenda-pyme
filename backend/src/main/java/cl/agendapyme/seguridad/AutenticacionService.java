@@ -16,6 +16,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Comprueba las credenciales y bloquea la cuenta 30 minutos tras 3 intentos fallidos.
+ * Todo rechazo lanza la misma excepción; el motivo real queda solo en el registro del servidor.
+ */
 @Service
 @Validated
 public class AutenticacionService {
@@ -37,7 +41,7 @@ public class AutenticacionService {
         this.hashFalso = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
-    /** noRollbackFor: el intento fallido debe quedar guardado aunque se lance la excepción. */
+    /** Inicio de sesión con empresa, usuario y contraseña. noRollbackFor: el intento fallido debe quedar guardado aunque se lance la excepción. */
     @Transactional(noRollbackFor = CredencialesInvalidasException.class)
     public Usuario autenticar(@NotNull @Valid LoginDatos datos) {
         return verificar(negocios.findByCodigo(datos.empresa())

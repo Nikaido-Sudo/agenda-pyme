@@ -1,12 +1,12 @@
 # Agenda Pyme — Estado del proyecto
 
-Foto al **24-12-2026**, con `main` en `a049292` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas ese día.
+Foto al **24-12-2026**, con `main` en `2be9425` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas ese día.
 
 **En resumen:** el backend cubre las funciones de la v1 y el frontend también. La v1 **no está terminada**: faltan el despliegue con HTTPS, la demo, el pipeline de CI, los escaneos de seguridad y actualizar el README.
 
 ## 1. Commits
 
-Los 6 primeros no llevan la coautoría de Claude; desde `60e5368`, todos la llevan. Los de la tabla están en `origin/main`.
+Llevan la coautoría de Claude los commits desde `60e5368` hasta `096ff59`. Los 6 primeros no la llevan, y desde `2be9425` está desactivada en `.claude/settings.json`. Los de la tabla están en `origin/main`.
 
 | Commit | Fecha | Qué hizo |
 | --- | --- | --- |
@@ -47,6 +47,9 @@ Los 6 primeros no llevan la coautoría de Claude; desde `60e5368`, todos la llev
 | `436d233` | 24-12 | Alta de empresas desde el servidor e ingreso con empresa y usuario (V8) |
 | `8a2d090` | 24-12 | Este documento de estado |
 | `a049292` | 24-12 | Bitácora en el detalle de la reserva |
+| `001bb7b` | 24-12 | Estado del proyecto al completar las pantallas de la v1 |
+| `096ff59` | 24-12 | Reglas para el cierre de la v1 |
+| `2be9425` | 24-12 | Commits sin la coautoría de Claude |
 
 ## 2. Migraciones
 
@@ -109,7 +112,7 @@ Los comandos del servidor no son endpoints: `crear-negocio`, `listar-negocios`, 
 
 ## 5. Pruebas
 
-**`./mvnw test`, 24-12-2026: 116 ejecutadas, 0 fallos, 0 errores, 0 omitidas. `BUILD SUCCESS` en cerca de 1 minuto y medio.** El backend no cambió después de esa ejecución. Usa PostgreSQL 18 real con Testcontainers.
+**`./mvnw test`, 24-12-2026: 116 ejecutadas, 0 fallos, 0 errores, 0 omitidas. `BUILD SUCCESS` en cerca de 1 minuto y medio.** Es posterior al último cambio del backend, que solo agregó comentarios a los controladores, sus servicios y las entidades. Usa PostgreSQL 18 real con Testcontainers.
 
 | Clase | Ejecutadas | Qué comprueba |
 | --- | --- | --- |

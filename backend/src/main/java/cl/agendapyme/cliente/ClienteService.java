@@ -21,7 +21,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Toda operación exige el negocio y solo alcanza los clientes de ese negocio. Los eliminados se tratan como inexistentes. */
+/**
+ * Reglas de los clientes. Toda operación exige el negocio y solo alcanza los clientes de ese negocio.
+ * Los eliminados se tratan como inexistentes.
+ *
+ * <p>{@code @Validated} revisa los datos marcados con {@code @Valid} antes de entrar a cada método.
+ * Las transacciones son de solo lectura, salvo en los métodos que modifican, que llevan su propio {@code @Transactional}.
+ */
 @Service
 @Validated
 @Transactional(readOnly = true)
@@ -38,6 +44,7 @@ public class ClienteService {
         this.horarios = horarios;
     }
 
+    /** Crea un cliente. El RUT es opcional, pero si viene no puede estar en uso en el negocio. */
     @Transactional
     public Cliente crear(UUID negocioId, @NotNull @Valid ClienteDatos datos) {
         exigirRutDisponible(negocioId, datos.rut());
@@ -45,6 +52,7 @@ public class ClienteService {
                 negocioId, datos.nombre(), datos.rut(), datos.telefono(), datos.email(), datos.notas()));
     }
 
+    /** Busca un cliente no eliminado del negocio, o lanza la excepción que se traduce en un 404. */
     public Cliente obtener(UUID negocioId, UUID clienteId) {
         return clientes.findByIdAndNegocioIdAndEliminadoEnIsNull(clienteId, negocioId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente"));
@@ -63,14 +71,17 @@ public class ClienteService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente"));
     }
 
+    /** Todos los clientes no eliminados, por orden alfabético. */
     public List<Cliente> listar(UUID negocioId) {
         return clientes.findByNegocioIdAndEliminadoEnIsNullOrderByNombreAsc(negocioId);
     }
 
+    /** Clientes no eliminados cuyo nombre contiene el texto, sin distinguir mayúsculas. */
     public List<Cliente> buscarPorNombre(UUID negocioId, @NotNull String nombre) {
         return clientes.findByNegocioIdAndEliminadoEnIsNullAndNombreContainingIgnoreCaseOrderByNombreAsc(negocioId, nombre.strip());
     }
 
+    /** Reemplaza los datos del cliente. No llama a save: JPA guarda los cambios al terminar la transacción. */
     @Transactional
     public Cliente actualizar(UUID negocioId, UUID clienteId, @NotNull @Valid ClienteDatos datos) {
         Cliente cliente = obtener(negocioId, clienteId);
@@ -82,6 +93,7 @@ public class ClienteService {
         return cliente;
     }
 
+    /** Solo los eliminados, para que el ADMIN pueda restaurarlos. */
     public List<Cliente> listarEliminados(UUID negocioId) {
         return clientes.findByNegocioIdAndEliminadoEnIsNotNullOrderByNombreAsc(negocioId);
     }
@@ -102,18 +114,24 @@ public class ClienteService {
         log.info("Cliente eliminado: cliente={}, usuario={}, negocio={}", clienteId, usuarioId, negocioId);
     }
 
+    /** Deshace el eliminado lógico: el cliente vuelve a aparecer y se puede agendar. */
     @Transactional
     public void restaurar(UUID negocioId, UUID usuarioId, UUID clienteId) {
         bloquear(negocioId, clienteId, true).restaurar();
         log.info("Cliente restaurado: cliente={}, usuario={}, negocio={}", clienteId, usuarioId, negocioId);
     }
 
+    /**
+     * Busca al cliente y bloquea su fila hasta el fin de la transacción, para que nadie agende con él mientras tanto.
+     * {@code eliminado} indica en qué estado debe estar; en el otro se trata como inexistente.
+     */
     private Cliente bloquear(UUID negocioId, UUID clienteId, boolean eliminado) {
         return clientes.bloquear(clienteId, negocioId)
                 .filter(c -> (c.getEliminadoEn() != null) == eliminado)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente"));
     }
 
+    /** Rechaza un RUT ya usado en el negocio, también si es de un cliente eliminado: así se puede restaurar sin choques. */
     private void exigirRutDisponible(UUID negocioId, String rut) {
         if (rut == null) {
             return;
