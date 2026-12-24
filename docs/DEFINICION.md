@@ -29,9 +29,10 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
 ## Reglas de negocio
 
 - Un profesional no puede tener dos reservas que se traslapen.
-- Un empleado solo reserva dentro del horario de atención. El ADMIN puede confirmar una excepción.
-- Nadie reserva en el pasado, salvo el ADMIN en casos especiales y escribiendo el motivo, que queda guardado.
-- Toda acción sobre una reserva queda en una bitácora con el usuario responsable, la fecha y la hora, para poder auditarla.
+- Un empleado solo reserva dentro del horario de atención. El ADMIN puede confirmar una excepción. Si el negocio no ha configurado su horario, no hay límite.
+- Un empleado puede crear, modificar y cancelar cualquier reserva de su negocio.
+- Nadie reserva en el pasado, salvo el ADMIN en casos especiales y escribiendo el motivo, que queda guardado. Hay una tolerancia de 15 minutos desde la hora de inicio, para anotar a quien llega sin hora o atrasado.
+- Toda acción sobre una reserva queda en una bitácora con el usuario responsable, la fecha y la hora, para poder auditarla. Solo la ve el ADMIN y nadie puede modificarla ni borrarla.
 - Una reserva cancelada libera su horario.
 - La reserva guarda el precio del servicio al momento de crearse, para que el historial no cambie si después se modifica el precio.
 
