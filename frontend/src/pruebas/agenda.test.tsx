@@ -33,7 +33,8 @@ async function llenarNueva(hora = '11:30') {
   await userEvent.type(await screen.findByLabelText('Cliente'), 'carla');
   const ventana = within(screen.getByRole('dialog'));
   await userEvent.click(await ventana.findByRole('button', { name: /Carla Soto/ }));
-  await userEvent.selectOptions(screen.getByLabelText('Servicio'), 's1');
+  await userEvent.click(screen.getByRole('combobox', { name: 'Servicio' }));
+  await userEvent.click(screen.getByRole('option', { name: /^Corte/ }));
   await userEvent.type(screen.getByLabelText('Hora'), hora);
 }
 
@@ -155,15 +156,16 @@ test('filtra por profesional y muestra lo recién agendado aunque sea de otra pe
   await userEvent.click(boton('Día siguiente'));
   await userEvent.click(boton('Día anterior'));
   await screen.findByText('Bruno');
-  const filtro = screen.getByLabelText('Filtrar por profesional');
+  const filtro = screen.getByRole('combobox', { name: 'Filtrar por profesional' });
   // Quien ya no está activo aparece solo porque tiene reservas ese día.
-  await userEvent.selectOptions(filtro, 'Exempleada');
+  await userEvent.click(filtro);
+  await userEvent.click(screen.getByRole('option', { name: 'Exempleada' }));
   expect(screen.queryByText('Carla Soto')).not.toBeInTheDocument();
   expect(screen.getByText('1 reserva')).toBeInTheDocument();
 
   await llenarNueva();
   await userEvent.click(boton('Agendar'));
-  await waitFor(() => expect(filtro).toHaveValue(''));
+  await waitFor(() => expect(filtro).toHaveTextContent('Todo el equipo'));
   expect(await screen.findByText('Carla Soto')).toBeInTheDocument();
 });
 
@@ -172,4 +174,21 @@ test('la semana parte el lunes, también si es domingo o cruza de mes', () => {
   expect(fechaLocal(lunes)).toBe('2026-12-28');
   expect(fechaLocal(lunesDe(lunes))).toBe('2026-12-28');
   expect(tituloSemana(lunes)).toBe('28 de diciembre al 3 de enero');
+});
+
+test('las listas se manejan con el teclado y Escape no cierra la ventana', async () => {
+  await userEvent.click(boton('Nueva reserva'));
+  const servicio = await screen.findByRole('combobox', { name: 'Servicio' });
+  servicio.focus();
+  await userEvent.keyboard('{ArrowDown}');
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+  await userEvent.keyboard('{ArrowDown}{Enter}');
+  expect(servicio).toHaveTextContent(/^Corte/);
+  await userEvent.click(servicio);
+  await userEvent.click(screen.getByLabelText('Hora'));
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 });
