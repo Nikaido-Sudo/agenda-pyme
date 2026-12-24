@@ -1,8 +1,8 @@
 # Agenda Pyme — Estado del proyecto
 
-Foto al **24-12-2026**: `main` en `f976447`, más la rama `alta-empresas`, que todavía no está en `main`. Los datos salen del repositorio y de ejecutar las pruebas ese día.
+Foto al **24-12-2026**, con `main` en `a049292` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas ese día.
 
-**En resumen:** el backend cubre las funciones de la v1 y el frontend también, salvo la pantalla de la bitácora. La v1 **no está terminada**: faltan el despliegue con HTTPS, la demo, el pipeline de CI, los escaneos de seguridad y actualizar el README.
+**En resumen:** el backend cubre las funciones de la v1 y el frontend también. La v1 **no está terminada**: faltan el despliegue con HTTPS, la demo, el pipeline de CI, los escaneos de seguridad y actualizar el README.
 
 ## 1. Commits
 
@@ -44,8 +44,9 @@ Los 6 primeros no llevan la coautoría de Claude; desde `60e5368`, todos la llev
 | `22eddd4` | 24-12 | Vista semanal y filtro por profesional |
 | `c462e87` | 24-12 | Pantalla de empleados |
 | `f976447` | 24-12 | Arreglo de la lista de profesionales y del botón «Nueva reserva» |
-
-**En la rama `alta-empresas`, pendiente de pasar a `main`:** alta de empresas desde el servidor, ingreso con empresa y usuario (V8), sus pruebas y documentos, y este archivo.
+| `436d233` | 24-12 | Alta de empresas desde el servidor e ingreso con empresa y usuario (V8) |
+| `8a2d090` | 24-12 | Este documento de estado |
+| `a049292` | 24-12 | Bitácora en el detalle de la reserva |
 
 ## 2. Migraciones
 
@@ -64,7 +65,7 @@ Las 8 están aplicadas en la base local, así que **ninguna se puede editar**, t
 
 ## 3. Clases por paquete
 
-En `cl.agendapyme`. Antes de `60e5368` solo existían las marcadas con \*. Las marcadas con † están solo en la rama `alta-empresas`.
+En `cl.agendapyme`. Antes de `60e5368` solo existían las marcadas con \*.
 
 | Paquete | Clases |
 | --- | --- |
@@ -74,11 +75,11 @@ En `cl.agendapyme`. Antes de `60e5368` solo existían las marcadas con \*. Las m
 | `horario` | `HorarioAtencion`, `HorarioRepository`, `HorarioService`, `HorarioController`, `HorarioDatos`, `TramoDatos` |
 | `reserva` | `Reserva`, `ReservaRepository`, `ReservaService`, `ReservaController`, `ReservaDatos`, `ReservaRespuesta`, `EstadoReserva`, `AccionReserva`, `ReservaBitacora`, `BitacoraRepository`, `BitacoraRespuesta` |
 | `usuario` | `Usuario`, `UsuarioRepository`, `Rol`, `EmpleadoService`, `EmpleadoController`, `EmpleadoDatos`, `EmpleadoRespuesta`, `ContrasenaInicialDatos`, `ProfesionalService`, `ProfesionalController`, `ProfesionalRespuesta` |
-| `negocio` | `Negocio`, `NegocioRepository`, `AdministracionNegocios`†, `NegocioDatos`†, `NegociosComando`† |
+| `negocio` | `Negocio`, `NegocioRepository`, `AdministracionNegocios`, `NegocioDatos`, `NegociosComando` |
 | `seguridad` | `SeguridadConfig`, `AuthController`, `AutenticacionService`, `LoginDatos`, `CambioContrasenaDatos`, `Sesion`, `TokenService`, `JwtPropiedades`, `UsuarioActual`, `VerificadorSesion`, `CredencialesInvalidasException`, `RestablecerAdminService`, `RestablecerAdminComando` |
-| `comun` | `ManejadorErrores`, `RecursoNoEncontradoException`, `RecursoDuplicadoException`, `ConflictoException`, `ReglaNegocioException`, `ContrasenaSegura`, `Rut`, `RutValido`, `Consola`†, `ContrasenaTemporal`† |
+| `comun` | `ManejadorErrores`, `RecursoNoEncontradoException`, `RecursoDuplicadoException`, `ConflictoException`, `ReglaNegocioException`, `ContrasenaSegura`, `Rut`, `RutValido`, `Consola`, `ContrasenaTemporal` |
 
-`RegistroService` y `RegistroDatos` se eliminaron en esa misma rama.
+`RegistroService` y `RegistroDatos` se eliminaron en `436d233`.
 
 El frontend está en `frontend/src/`, con 7 páginas: ingresar, cambiar contraseña, agenda, clientes, servicios, horario y empleados.
 
@@ -99,7 +100,7 @@ Solo `POST /api/auth/login` y `GET /actuator/health` son públicos.
 | `PUT /api/horario` | ADMIN |
 | `GET /api/reservas`, `GET /api/reservas/{id}`, `POST /api/reservas`, `PUT /api/reservas/{id}` | ADMIN y EMPLEADO |
 | `POST /api/reservas/{id}/cancelar`, `.../completar`, `.../no-asistio` | ADMIN y EMPLEADO |
-| `GET /api/reservas/{id}/bitacora` | ADMIN (todavía sin pantalla) |
+| `GET /api/reservas/{id}/bitacora` | ADMIN |
 | `GET /api/profesionales` | ADMIN y EMPLEADO |
 | `GET /api/empleados`, `POST /api/empleados` | ADMIN |
 | `POST /api/empleados/{id}/activar`, `.../desactivar`, `.../restablecer-contrasena` | ADMIN |
@@ -108,7 +109,7 @@ Los comandos del servidor no son endpoints: `crear-negocio`, `listar-negocios`, 
 
 ## 5. Pruebas
 
-**`./mvnw test`, 24-12-2026: 116 ejecutadas, 0 fallos, 0 errores, 0 omitidas. `BUILD SUCCESS` en cerca de 1 minuto y medio.** Incluye la rama `alta-empresas` y usa PostgreSQL 18 real con Testcontainers.
+**`./mvnw test`, 24-12-2026: 116 ejecutadas, 0 fallos, 0 errores, 0 omitidas. `BUILD SUCCESS` en cerca de 1 minuto y medio.** El backend no cambió después de esa ejecución. Usa PostgreSQL 18 real con Testcontainers.
 
 | Clase | Ejecutadas | Qué comprueba |
 | --- | --- | --- |
@@ -126,7 +127,7 @@ Los comandos del servidor no son endpoints: `crear-negocio`, `listar-negocios`, 
 | `ContrasenaSeguraTest` | 9 | Reglas de contraseña (cuenta cada caso) |
 | `AgendaPymeApplicationTests` | 1 | La aplicación arranca |
 
-**`npm test`, mismo día: 49 pruebas en 7 archivos, sin fallos.** Usan un backend simulado: no prueban la integración.
+**`npm test`, mismo día: 52 pruebas en 8 archivos, sin fallos.** Usan un backend simulado: no prueban la integración.
 
 La integración se revisó con recorridos automáticos en Brave, contra el backend y bases desechables. Los guiones **no están en el repositorio** y no se repiten solos.
 
@@ -194,11 +195,7 @@ Fuera del repositorio se instalaron nvm y Node 26, que agregaron 4 líneas a `~/
 
 ## 8. Pendientes y riesgos
 
-### Urgente
-- **La V8 está aplicada en la base local, pero todavía no está en `main`.** El código de `main` no funciona con esa base: hay que trabajar en la rama `alta-empresas` hasta unirla.
-
 ### Falta para terminar la v1
-- Pantalla de la bitácora. El endpoint ya existe.
 - Despliegue con HTTPS.
 - Demo con dos negocios ficticios.
 - CI con pruebas y escaneos de seguridad. El README menciona GitHub Actions, pero **no hay ningún pipeline**.
@@ -215,9 +212,10 @@ Fuera del repositorio se instalaron nvm y Node 26, que agregaron 4 líneas a `~/
 
 ### Riesgos funcionales
 - **Zona horaria:** la pantalla usa la del equipo y el backend, la del negocio. Si no coinciden, las horas pueden verse corridas.
-- **Un cliente puede tener dos reservas a la misma hora** con profesionales distintos. No se definió si debe impedirse.
+- **Un cliente puede tener dos reservas a la misma hora** con profesionales distintos. Se mantiene permitido mientras el responsable no decida lo contrario.
 - **Al desactivar a un empleado,** sus reservas agendadas siguen a su nombre. La pantalla lo advierte.
 - **Sin paginación:** clientes y servicios se cargan completos.
+- **La bitácora no registra las notas:** si solo cambian ellas, queda la acción, pero no el texto.
 - Un tramo de horario no puede pasar de medianoche.
 
 ### Decisiones por tomar
