@@ -141,6 +141,24 @@ class EmpleadosApiTest {
     }
 
     @Test
+    void unEmpleadoVeSoloLosProfesionalesActivosDeSuNegocioYSinSusCorreos() {
+        UUID id = crear(admin).getId();
+        String token = token(cambiarContrasena(token(iniciarSesion(INICIAL)), INICIAL, PROPIA));
+        registro.registrar(new RegistroDatos("Otro", "Eva", correo(), "Clave-del-admin"));
+
+        // Coincidencia exacta: ni gente de otro negocio ni datos de más.
+        assertThat(consultar(token, "/api/profesionales")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                [{"id":"%s","nombre":"Admin","propio":false},{"id":"%s","nombre":"Luis","propio":true}]
+                """.formatted(admin.getId(), id));
+
+        empleados.desactivar(admin.getNegocioId(), id);
+        assertThat(consultar(tokenAdmin, "/api/profesionales")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                [{"id":"%s","nombre":"Admin","propio":true}]
+                """.formatted(admin.getId()));
+        assertThat(api.get().uri("/api/profesionales")).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     void soloExisteUnAdminPorNegocio() {
         // Pedir el rol en la solicitud no tiene efecto.
         crearPorApi(tokenAdmin, ",\"rol\":\"ADMIN\"");

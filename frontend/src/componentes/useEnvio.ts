@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ErrorApi } from '../api/cliente';
 
 /** Estado común de un formulario: evita envíos dobles y separa el error general de los de cada campo. */
-export function useEnvio(accion: () => Promise<void>) {
+export function useEnvio(accion: () => Promise<unknown>) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
 
