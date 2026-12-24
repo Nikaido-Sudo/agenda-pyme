@@ -150,9 +150,25 @@ class AislamientoApiTest {
     }
 
     @Test
+    void losErroresDeSpringNoRevelanDetallesInternos() {
+        assertErrorGenerico(GET, "/api/no-existe", null, HttpStatus.NOT_FOUND, "No encontrado");
+        assertErrorGenerico(GET, "/api/clientes/no-es-uuid", null, HttpStatus.BAD_REQUEST, "La solicitud no es válida");
+        assertErrorGenerico(POST, "/api/clientes", "{roto", HttpStatus.BAD_REQUEST, "La solicitud no es válida");
+        assertErrorGenerico(GET, "/api/reservas", null, HttpStatus.BAD_REQUEST, "La solicitud no es válida");
+        assertErrorGenerico(PUT, "/api/clientes", CLIENTE, HttpStatus.METHOD_NOT_ALLOWED, "Acción no permitida");
+    }
+
+    @Test
     void sinTokenResponde401() {
         assertThat(api.get().uri("/api/clientes")).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(api.get().uri("/api/servicios")).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    private void assertErrorGenerico(HttpMethod metodo, String ruta, String json, HttpStatus estado, String mensaje) {
+        MvcTestResult respuesta = enviar(adminA, metodo, ruta, json);
+        assertThat(respuesta).as(metodo + " " + ruta).hasStatus(estado)
+                .bodyJson().extractingPath("$.detail").isEqualTo(mensaje);
+        assertThat(respuesta).bodyText().doesNotContainIgnoringCase("static resource", "exception", "java", "UUID", "parameter");
     }
 
     private void assertEstado(HttpStatus esperado, String token, HttpMethod metodo, String ruta, String json) {

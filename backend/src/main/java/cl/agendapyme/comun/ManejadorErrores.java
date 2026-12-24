@@ -5,10 +5,14 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.sql.SQLException;
@@ -24,6 +28,22 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
 
     private static final String UNICIDAD_VIOLADA = "23505";
     private static final String TRASLAPE = "23P01";
+
+    /**
+     * Errores que detecta Spring: ruta inexistente, id mal escrito, JSON roto, método no permitido.
+     * Su texto original nombra rutas, parámetros y tipos internos, así que se reemplaza siempre.
+     */
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object cuerpo, HttpHeaders encabezados,
+                                                             HttpStatusCode estado, WebRequest solicitud) {
+        String mensaje = switch (estado.value()) {
+            case 404 -> "No encontrado";
+            case 405 -> "Acción no permitida";
+            default -> estado.is5xxServerError() ? "Ocurrió un error inesperado" : "La solicitud no es válida";
+        };
+        return super.handleExceptionInternal(e, ProblemDetail.forStatusAndDetail(estado, mensaje),
+                encabezados, estado, solicitud);
+    }
 
     @ExceptionHandler
     ProblemDetail noEncontrado(RecursoNoEncontradoException e) {
