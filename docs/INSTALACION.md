@@ -1,6 +1,6 @@
 # Manual de instalación del entorno de desarrollo — Agenda Pyme
 
-**Versión:** 1.0 · **Fecha:** diciembre de 2026 · **Tiempo estimado:** 2 a 3 horas
+**Versión:** 1.1 · **Fecha:** diciembre de 2026 · **Tiempo estimado:** 2 a 3 horas
 
 Este manual deja un notebook listo para desarrollar en el proyecto **Agenda Pyme**, desde la instalación de Ubuntu hasta ver la aplicación corriendo conectada a su base de datos. Está pensado para que un desarrollador nuevo lo siga de principio a fin sin ayuda.
 
@@ -43,6 +43,8 @@ Todos los desarrolladores usan las mismas versiones. No cambies una versión sin
 | Java (JDK) | Temurin 25, última actualización disponible (25.0.x) | SDKMAN |
 | Maven | 3.10.x | SDKMAN |
 | Spring Boot | La indicada en `backend/pom.xml` | Maven (automático) |
+| Node.js | 26 LTS, última actualización disponible (26.x) | nvm |
+| React, Vite y TypeScript | Las indicadas en `frontend/package.json` | npm (automático) |
 | Base de datos | PostgreSQL 18 (imagen `postgres:18-alpine`) | Docker Compose |
 | Contenedores | Docker Engine + plugin Compose | Repositorio oficial de Docker |
 | IDE | IntelliJ IDEA (versión gratuita) | JetBrains Toolbox |
@@ -192,6 +194,36 @@ mvn -version
 ```
 
 `java -version` debe mostrar **Temurin 25.0.x**, con la última actualización disponible. `mvn -version` debe mostrar Maven 3.10.x usando Java 25.
+
+### 5.1 Node.js 26 con nvm
+
+Node.js ejecuta las herramientas del frontend (Vite, TypeScript y las pruebas). nvm es a Node lo que SDKMAN es a Java: lo instala en tu carpeta personal, sin permisos de administrador, y permite cambiar de versión.
+
+> **Seguridad:** igual que con SDKMAN, aquí se ejecuta un script descargado de internet. Es el instalador oficial de nvm. Descárgalo primero, revísalo (sal con la tecla **q**) y después ejecútalo.
+
+```bash
+curl -fsSL -o /tmp/instalar-nvm.sh https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh
+less /tmp/instalar-nvm.sh
+bash /tmp/instalar-nvm.sh
+```
+
+La versión vigente de nvm aparece en https://github.com/nvm-sh/nvm/releases. Si hay una más nueva, reemplaza `v0.42.0`. El instalador agrega unas líneas al final de `~/.bashrc`.
+
+**Cierra la terminal y abre otra**, para que reconozca el comando `nvm`. Después instala Node:
+
+```bash
+nvm install 26
+nvm alias default 26
+```
+
+**Verificación**
+
+```bash
+node --version
+npm --version
+```
+
+`node --version` debe mostrar **v26.x** y `npm --version`, una versión 11 o superior.
 
 ---
 
@@ -427,6 +459,29 @@ curl -i http://localhost:8080/
 
 **Verificación:** la consola de IntelliJ muestra `Started AgendaPymeApplication`.
 
+### 9.6 Ejecutar el frontend
+
+El frontend necesita el backend en marcha (sección 9.4 o 9.5). En **otra terminal**:
+
+```bash
+cd ~/proyectos/agenda-pyme/frontend
+npm ci
+npm run dev
+```
+
+- `npm ci` instala exactamente las versiones de `package-lock.json`. Se ejecuta la primera vez y cuando ese archivo cambia.
+- `npm run dev` deja el frontend encendido. Los cambios en el código se ven al instante. Para detenerlo, presiona **Ctrl + C**.
+
+**Verificación:** abre http://127.0.0.1:5173 en el navegador. Debe aparecer la pantalla **Ingresa a tu agenda**. La primera vez, elige **Regístralo** para crear un negocio de prueba.
+
+Para ver cómo queda en un celular, en Firefox presiona **Ctrl + Shift + M**.
+
+Las pruebas del frontend no necesitan el backend:
+
+```bash
+npm test
+```
+
 ---
 
 ## 10. Rutina diaria
@@ -440,11 +495,16 @@ docker compose start
 docker compose ps
 ```
 
-Espera a que la base de datos esté **healthy** y ejecuta la aplicación desde IntelliJ.
+Espera a que la base de datos esté **healthy** y ejecuta la aplicación desde IntelliJ. Después, en una terminal, enciende el frontend:
+
+```bash
+cd ~/proyectos/agenda-pyme/frontend
+npm run dev
+```
 
 **Al terminar**
 
-1. Detén la aplicación (cuadrado rojo en IntelliJ o **Ctrl + C** en la terminal).
+1. Detén el frontend con **Ctrl + C** y la aplicación con el cuadrado rojo en IntelliJ (o **Ctrl + C** en su terminal).
 2. Detén la base de datos:
 
 ```bash
@@ -472,6 +532,17 @@ docker compose pull
 - `docker compose pull` descarga la última actualización de PostgreSQL 18. Aplícala con `docker compose up -d`.
 - IntelliJ se actualiza desde Toolbox.
 
+Para Node y las dependencias del frontend:
+
+```bash
+nvm install 26
+cd ~/proyectos/agenda-pyme/frontend
+npm audit
+```
+
+- `nvm install 26` instala la última actualización de Node 26.
+- `npm audit` avisa si una dependencia tiene una vulnerabilidad conocida. Actualízala en un commit aparte y ejecuta `npm test`.
+
 ---
 
 ## 12. Reglas de seguridad del equipo
@@ -481,6 +552,7 @@ docker compose pull
 - [ ] La llave SSH tiene passphrase y la llave privada nunca sale del equipo.
 - [ ] Los puertos de Docker se publican siempre atados a `127.0.0.1`.
 - [ ] Java, Ubuntu, Docker e IntelliJ se mantienen actualizados (sección 11).
+- [ ] No se agregan paquetes de npm sin acordarlo con el equipo. `frontend/.npmrc` exige versiones exactas, impide que los paquetes ejecuten scripts al instalarse y rechaza los publicados hace menos de 7 días: no se desactiva.
 - [ ] No se instalan extensiones ni asistentes de IA que lean código de clientes sin aprobación.
 - [ ] Las licencias de estudiante no se usan en trabajo comercial.
 - [ ] El equipo se apaga (no se suspende) cuando sale de la casa o la oficina.
@@ -501,6 +573,9 @@ docker compose pull
 | `port is already allocated` en el puerto 5432 | Otro PostgreSQL está usando el puerto | Revisa con `sudo ss -tlnp \| grep 5432` y detén el otro servicio |
 | `Could not resolve placeholder 'DB_NAME'` | La aplicación no encontró el `.env` | Ejecuta la aplicación desde la carpeta `backend/` y confirma que `.env` existe en la carpeta raíz del proyecto |
 | `Could not resolve placeholder 'JWT_SECRET'` | El `.env` es anterior a la clave de las sesiones | Desde la raíz del proyecto: `printf '\nJWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env` |
+| `nvm: command not found` o `node: command not found` | La terminal se abrió antes de instalar nvm | Cierra la terminal y abre otra |
+| El frontend dice *El servidor no está disponible* | El backend está detenido | Ejecuta la aplicación (sección 9.4 o 9.5) |
+| `Port 5173 is already in use` | El frontend ya corre en otra terminal | Usa esa, o detenla con **Ctrl + C** |
 | La aplicación no se conecta a la base de datos | PostgreSQL está detenido | `docker compose start` y espera a que esté *healthy* |
 | Flyway dice `No migrations found` | Todavía no hay migraciones | Es normal mientras no existan archivos en `db/migration` |
 | La terminal se queda quieta después de `Started AgendaPymeApplication` | La aplicación está corriendo | Es normal; se detiene con **Ctrl + C** |
@@ -518,12 +593,14 @@ docker compose pull
 - [ ] `free -h` muestra 8,0Gi de swap
 - [ ] `java -version` muestra la última versión de Temurin 25
 - [ ] `mvn -version` muestra Maven 3.10.x
+- [ ] `node --version` muestra v26.x
 - [ ] `ssh -T git@github.com` saluda con tu usuario
 - [ ] `docker run hello-world` funciona sin `sudo`
 - [ ] `docker compose ps` muestra la base de datos *healthy*
 - [ ] `ss -tlnp | grep 5432` muestra `127.0.0.1:5432`
 - [ ] `git check-ignore .env` responde `.env`
 - [ ] La aplicación arranca en IntelliJ y `/actuator/health` responde `UP`
+- [ ] http://127.0.0.1:5173 muestra la pantalla de ingreso
 
 Si todas las casillas están marcadas, el entorno está listo.
 
@@ -534,5 +611,4 @@ Si todas las casillas están marcadas, el entorno está listo.
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 1.0 | Diciembre de 2026 | Primera versión: Ubuntu 26.04, Java 25, Maven, Git/SSH, Docker, PostgreSQL 18 e IntelliJ IDEA |
-
-*Cuando se agregue el frontend (React + TypeScript), este manual se actualiza con la instalación de Node.js.*
+| 1.1 | Diciembre de 2026 | Frontend: Node.js 26 con nvm, ejecución, rutina y mantenimiento. Clave `JWT_SECRET` en `.env` |
