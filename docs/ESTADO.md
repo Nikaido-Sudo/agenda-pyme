@@ -202,10 +202,13 @@ Fuera del repositorio se instalaron nvm y Node 26, que agregaron 4 líneas a `~/
 - README: todavía dice que el frontend está en construcción y no explica cómo crear la primera empresa. `INSTALACION.md` tampoco lo explica.
 
 ### Riesgos de seguridad
-- **Bloqueo malicioso:** quien conozca un código de empresa y un usuario puede bloquear esa cuenta con 3 intentos, y repetirlo. No hay límite de intentos por IP.
+
+Los marcados **[Alto]** se corrigen antes de cerrar la v1.
+
+- **[Alto] Bloqueo malicioso:** quien conozca un código de empresa y un usuario puede bloquear esa cuenta con 3 intentos, y repetirlo. No hay límite de intentos por IP.
 - **Sin escaneo de dependencias del backend.** En el frontend, `npm audit --omit=dev` no encontró vulnerabilidades el 24-12-2026; no cubre las herramientas de desarrollo.
 - **Sin política de contenido (CSP)** para el frontend: hay que definirla al desplegar.
-- **La aplicación usa el usuario dueño de la base,** que podría quitar los triggers de la bitácora. Conviene uno con menos permisos.
+- **[Alto] La aplicación usa el usuario dueño de la base,** que podría quitar los triggers de la bitácora. Conviene uno con menos permisos.
 - **Los eventos de ingreso van solo al log.** No hay retención ni alertas definidas.
 - **Reactivar una empresa antes de una hora** puede revivir sesiones previas a la suspensión, porque no aumenta su versión. Se deduce del código; no hay una prueba.
 - No se ha hecho una revisión de seguridad externa.
