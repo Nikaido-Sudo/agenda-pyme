@@ -1,46 +1,27 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { App } from '../App';
 import type { Reserva } from '../api/cliente';
 import { desdeFechaLocal, fechaLocal, sumarDias } from '../formato';
-import { ProveedorSesion } from '../sesion/Sesion';
+import { abrirCon, simular, type Pedido, type Servidor } from './servidor';
 
 const RESERVA: Reserva = {
   id: 'r1', clienteId: 'c1', clienteNombre: 'Carla Soto', servicioId: 's1', servicioNombre: 'Corte',
   profesionalId: 'p1', profesionalNombre: 'Luis', inicio: new Date('2099-03-10T10:00').toISOString(),
   fin: new Date('2099-03-10T10:45').toISOString(), precioClp: 15000, estado: 'AGENDADA', notas: null, version: 4,
 };
-type Respuesta = { estado?: number; cuerpo?: unknown };
-let servidor: Record<string, Respuesta[]>;
-let pedidos: { clave: string; ruta: string; cuerpo: Record<string, unknown> | undefined }[];
+let servidor: Servidor;
+let pedidos: Pedido[];
 
-/** Cada clave "MÉTODO /ruta" responde en orden y repite la última respuesta. */
 beforeEach(() => {
-  pedidos = [];
   servidor = {
     'GET /reservas': [{ cuerpo: [RESERVA] }],
     'GET /servicios': [{ cuerpo: [{ id: 's1', nombre: 'Corte', duracionMinutos: 45, precioClp: 15000 }] }],
     'GET /profesionales': [{ cuerpo: [{ id: 'p0', nombre: 'Ana', propio: true }, { id: 'p1', nombre: 'Luis', propio: false }] }],
     'GET /clientes': [{ cuerpo: [{ id: 'c1', nombre: 'Carla Soto', rut: null, telefono: null }] }],
   };
-  vi.stubGlobal('fetch', async (url: string, opciones: RequestInit) => {
-    const ruta = url.replace('/api', '');
-    const clave = `${opciones.method} ${ruta.split('?')[0]}`;
-    pedidos.push({ clave, ruta, cuerpo: opciones.body ? JSON.parse(opciones.body as string) : undefined });
-    const cola = servidor[clave];
-    if (!cola) throw new Error(`sin respuesta para ${clave}`);
-    const r = cola.length > 1 ? cola.shift()! : cola[0]!;
-    return new Response(JSON.stringify(r.cuerpo ?? {}), { status: r.estado ?? 200 });
-  });
-  const expiraEn = new Date(Date.now() + 3_600_000).toISOString();
-  sessionStorage.setItem('agenda.sesion', JSON.stringify({ token: 't', expiraEn, nombre: 'Ana', rol: 'ADMIN', debeCambiarContrasena: false }));
-  render(
-    <MemoryRouter initialEntries={['/?dia=2099-03-10']}>
-      <ProveedorSesion><App /></ProveedorSesion>
-    </MemoryRouter>,
-  );
+  pedidos = simular(servidor);
+  abrirCon('ADMIN', '/?dia=2099-03-10');
 });
 afterEach(() => vi.unstubAllGlobals());
 

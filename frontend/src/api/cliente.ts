@@ -44,7 +44,10 @@ export interface Servicio {
   nombre: string;
   duracionMinutos: number;
   precioClp: number;
+  activo: boolean;
 }
+
+export type ServicioDatos = Pick<Servicio, 'nombre' | 'duracionMinutos' | 'precioClp'>;
 
 export interface Profesional {
   id: string;
@@ -163,6 +166,13 @@ export const api = {
   cerrarReserva: (id: string, accion: Cierre) => pedir<Reserva>(`/reservas/${id}/${accion}`, { metodo: 'POST' }),
   profesionales: () => pedir<Profesional[]>('/profesionales'),
   serviciosActivos: () => pedir<Servicio[]>('/servicios?soloActivos=true'),
+  /** Incluye los inactivos. Crear, modificar, activar y desactivar exigen ser ADMIN. */
+  servicios: () => pedir<Servicio[]>('/servicios'),
+  crearServicio: (datos: ServicioDatos) => pedir<Servicio>('/servicios', { metodo: 'POST', cuerpo: datos }),
+  modificarServicio: (id: string, datos: ServicioDatos) =>
+    pedir<Servicio>(`/servicios/${id}`, { metodo: 'PUT', cuerpo: datos }),
+  activarServicio: (id: string) => pedir<void>(`/servicios/${id}/activar`, { metodo: 'POST' }),
+  desactivarServicio: (id: string) => pedir<void>(`/servicios/${id}/desactivar`, { metodo: 'POST' }),
   crearCliente: (datos: ClienteDatos) => pedir<Cliente>('/clientes', { metodo: 'POST', cuerpo: datos }),
   /** Por nombre, o por RUT si el texto parece uno. El RUT va en el cuerpo: es un dato personal y las URL se registran. */
   buscarClientes: async (texto: string): Promise<Cliente[]> => {
