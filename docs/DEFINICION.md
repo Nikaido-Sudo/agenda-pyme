@@ -15,9 +15,9 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
 
 ## Funcionalidades de la v1
 
-1. **Registro del negocio:** crea el negocio y su primer usuario ADMIN.
-2. **Inicio de sesión:** con correo y contraseña; la sesión usa JWT.
-3. **Empleados:** el ADMIN los crea con una contraseña inicial, que cada empleado debe cambiar al entrar por primera vez, y los activa o desactiva. Hay un solo ADMIN por negocio.
+1. **Alta de la empresa:** la hace el responsable técnico desde el servidor: crea la empresa, su código y su ADMIN con una contraseña temporal. No hay registro público. También puede suspenderla y reactivarla (ver `OPERACION.md`).
+2. **Inicio de sesión:** con el código de la empresa, nombre de usuario y contraseña; la sesión usa JWT. Cada empresa tiene su enlace, `/ingresar/<código>`, y ninguna pantalla muestra ni confirma otras empresas.
+3. **Empleados:** el ADMIN los crea con un nombre de usuario, único en su empresa, correo opcional y una contraseña inicial, que cada empleado debe cambiar al entrar por primera vez, y los activa o desactiva. Hay un solo ADMIN por negocio.
    - Si un empleado olvida su contraseña, el ADMIN le asigna otra inicial.
    - Si la olvida el ADMIN, la restablece en persona el responsable técnico, desde el servidor (ver `OPERACION.md`). No hay recuperación por correo.
 4. **Servicios:** nombre, duración en minutos, precio en pesos chilenos y estado activo o inactivo.

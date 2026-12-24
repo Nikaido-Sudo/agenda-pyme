@@ -7,10 +7,11 @@ import { Ventana } from './Ventana';
 
 export function FormularioEmpleado({ alGuardar, alCerrar }: { alGuardar: () => void; alCerrar: () => void }) {
   const [nombre, setNombre] = useState('');
+  const [usuario, setUsuario] = useState('');
   const [email, setEmail] = useState('');
   const [contrasenaInicial, setContrasenaInicial] = useState('');
   const { enviar, enviando, mensaje, errores } = useEnvio(async () => {
-    await api.crearEmpleado({ nombre, email, contrasenaInicial });
+    await api.crearEmpleado({ nombre, usuario, email, contrasenaInicial });
     alGuardar();
   });
 
@@ -19,16 +20,19 @@ export function FormularioEmpleado({ alGuardar, alCerrar }: { alGuardar: () => v
       <form onSubmit={enviar}>
         <Campo etiqueta="Nombre" required maxLength={120} autoComplete="off" valor={nombre} alCambiar={setNombre} error={errores.nombre} />
         <Campo
-          etiqueta="Correo"
-          type="email"
+          etiqueta="Usuario"
           required
-          maxLength={254}
+          minLength={3}
+          maxLength={40}
           autoComplete="off"
-          valor={email}
-          alCambiar={setEmail}
-          error={errores.email}
-          ayuda={<span className="tenue">Con este correo ingresará. No se puede cambiar después.</span>}
+          autoCapitalize="none"
+          spellCheck={false}
+          valor={usuario}
+          alCambiar={setUsuario}
+          error={errores.usuario}
+          ayuda={<span className="tenue">Con él ingresará, por ejemplo luis.vera. No se puede cambiar después.</span>}
         />
+        <Campo etiqueta="Correo (opcional)" type="email" maxLength={254} autoComplete="off" valor={email} alCambiar={setEmail} error={errores.email} />
         <ContrasenaInicial valor={contrasenaInicial} alCambiar={setContrasenaInicial} error={errores.contrasenaInicial} />
         {mensaje && <p className="alerta" role="alert">{mensaje}</p>}
         <button className="boton" disabled={enviando || !contrasenaSegura(contrasenaInicial)}>

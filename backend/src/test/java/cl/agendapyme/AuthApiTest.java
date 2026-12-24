@@ -1,7 +1,5 @@
 package cl.agendapyme;
 
-import cl.agendapyme.negocio.RegistroDatos;
-import cl.agendapyme.negocio.RegistroService;
 import cl.agendapyme.seguridad.TokenService;
 import cl.agendapyme.usuario.Usuario;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -27,7 +25,6 @@ import org.springframework.web.context.WebApplicationContext;
 import javax.crypto.spec.SecretKeySpec;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -45,7 +42,7 @@ class AuthApiTest {
     private WebApplicationContext contexto;
 
     @Autowired
-    private RegistroService registro;
+    private NegociosDePrueba negocios;
 
     @Autowired
     private TokenService tokens;
@@ -57,24 +54,22 @@ class AuthApiTest {
     private JwtDecoder decoder;
 
     private MockMvcTester api;
-    private String email;
+    private Usuario admin;
 
     @BeforeEach
     void preparar() {
         api = MockMvcTester.from(contexto, constructor -> constructor.apply(springSecurity()).build());
-        email = UUID.randomUUID() + "@example.com";
+        admin = negocios.crear("Barbería");
     }
 
     @Test
-    void registrarseEIniciarSesionEntregaUnTokenDeUnaHora() {
-        assertThat(publicar("/api/auth/registro", """
-                {"nombreNegocio":"Barbería","nombreUsuario":"Ana","email":"%s","contrasena":"%s"}
-                """.formatted(email, CONTRASENA))).hasStatus(HttpStatus.CREATED);
-
+    void iniciarSesionEntregaUnTokenDeUnaHora() {
         MvcTestResult login = iniciarSesion(CONTRASENA);
 
         assertThat(login).hasStatusOk();
         assertThat(login).bodyJson().extractingPath("$.rol").isEqualTo("ADMIN");
+        assertThat(login).bodyJson().extractingPath("$.negocio").isEqualTo("Barbería");
+        assertThat(login).bodyJson().extractingPath("$.empresa").isEqualTo(negocios.codigo(admin));
         assertThat(login).bodyText().doesNotContain("$2a$", "passwordHash");
         assertThat(login).bodyJson().extractingPath("$.token").asString().satisfies(token -> {
             var jwt = decoder.decode(token);
@@ -85,31 +80,30 @@ class AuthApiTest {
 
     @Test
     void unaClaveIncorrectaResponde401() {
-        registrar();
-
         assertThat(iniciarSesion("Otra-clave-mala")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
     void losDatosInvalidosResponden400SinRepetirLaContrasena() {
-        MvcTestResult respuesta = publicar("/api/auth/registro", """
-                {"nombreNegocio":"","nombreUsuario":"Ana","email":"no-es-correo","contrasena":"debil-123"}
+        MvcTestResult respuesta = publicar("/api/auth/login", """
+                {"empresa":" ","contrasena":"secreta-123"}
                 """);
 
         assertThat(respuesta).hasStatus(HttpStatus.BAD_REQUEST);
-        assertThat(respuesta).bodyJson().extractingPath("$.errores").asMap()
-                .containsOnlyKeys("nombreNegocio", "email", "contrasena");
-        assertThat(respuesta).bodyText().doesNotContain("debil-123");
+        assertThat(respuesta).bodyJson().extractingPath("$.errores").asMap().containsOnlyKeys("empresa", "usuario");
+        assertThat(respuesta).bodyText().doesNotContain("secreta-123");
         assertThat(publicar("/api/auth/login", "{esto no es json")).hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test
-    void unCorreoRepetidoResponde409() {
-        registrar();
+    void nadiePuedeCrearUnaEmpresaDesdeLaApi() {
+        String datos = """
+                {"nombreNegocio":"Gratis","nombreUsuario":"Eva","email":"eva@example.com","contrasena":"%s"}
+                """.formatted(CONTRASENA);
 
-        assertThat(publicar("/api/auth/registro", """
-                {"nombreNegocio":"Otro","nombreUsuario":"Ana","email":"%s","contrasena":"%s"}
-                """.formatted(email, CONTRASENA))).hasStatus(HttpStatus.CONFLICT);
+        assertThat(publicar("/api/auth/registro", datos)).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(api.post().uri("/api/auth/registro").contentType(MediaType.APPLICATION_JSON).content(datos)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.emitir(admin).token())).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -121,11 +115,9 @@ class AuthApiTest {
 
     @Test
     void rechazaTokensAlteradosVencidosOFirmadosConOtraClave() {
-        Usuario admin = registrar();
         String valido = tokens.emitir(admin).token();
         String[] partes = valido.split("\\.");
-        String otraPersona = tokens.emitir(registro.registrar(
-                new RegistroDatos("Otro", "Eva", "otro-" + email, CONTRASENA))).token();
+        String otraPersona = tokens.emitir(negocios.crear("Otro")).token();
         JwtEncoder otraClave = new NimbusJwtEncoder(new ImmutableSecret<>(
                 new SecretKeySpec("otra-clave-de-al-menos-32-bytes-de-largo".getBytes(), "HmacSHA256")));
         Instant ahora = Instant.now();
@@ -144,14 +136,10 @@ class AuthApiTest {
         assertThat(consultar(firmar(encoder, admin, "agenda-pyme", ahora))).hasStatus(HttpStatus.NOT_FOUND);
     }
 
-    private Usuario registrar() {
-        return registro.registrar(new RegistroDatos("Negocio", "Ana", email, CONTRASENA));
-    }
-
     private MvcTestResult iniciarSesion(String contrasena) {
         return publicar("/api/auth/login", """
-                {"email":"%s","contrasena":"%s"}
-                """.formatted(email, contrasena));
+                {"empresa":"%s","usuario":"admin","contrasena":"%s"}
+                """.formatted(negocios.codigo(admin), contrasena));
     }
 
     private MvcTestResult publicar(String ruta, String json) {

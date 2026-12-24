@@ -11,6 +11,8 @@ const enUnaHora = () => new Date(Date.now() + 3_600_000).toISOString();
 const sesion = (extra: Partial<Sesion> = {}): Sesion => ({
   token: 'token-1',
   expiraEn: enUnaHora(),
+  empresa: 'estudio-ana',
+  negocio: 'Estudio Ana',
   nombre: 'Ana',
   rol: 'ADMIN',
   debeCambiarContrasena: false,
@@ -50,7 +52,8 @@ function abrir(ruta = '/') {
 }
 
 async function ingresar() {
-  await userEvent.type(screen.getByLabelText('Correo'), 'ana@example.com');
+  if (screen.queryByLabelText('Empresa')) await userEvent.type(screen.getByLabelText('Empresa'), 'estudio-ana');
+  await userEvent.type(screen.getByLabelText('Usuario'), 'ana');
   await userEvent.type(screen.getByLabelText('Contraseña'), 'Clave-de-prueba');
   await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 }
@@ -69,7 +72,8 @@ describe('ingresar', () => {
     servidor['/api/reservas'] = {
       cuerpo: [{ id: '1', clienteNombre: 'Carla Soto', servicioNombre: 'Corte', profesionalNombre: 'Luis', inicio: '2026-12-24T13:00:00Z', fin: '2026-12-24T14:00:00Z', estado: 'CANCELADA' }],
     };
-    abrir();
+    abrir('/ingresar/Estudio-Ana');
+    expect(screen.queryByLabelText('Empresa')).not.toBeInTheDocument();
     await ingresar();
 
     expect(await screen.findByText('Carla Soto')).toBeInTheDocument();
@@ -78,8 +82,10 @@ describe('ingresar', () => {
     expect(screen.queryByText(/^1 reserva/)).not.toBeInTheDocument();
     expect(autorizacion(0)).toBeUndefined();
     expect(autorizacion(1)).toBe('Bearer token-1');
-    // La sesión no debe sobrevivir al cierre de la pestaña.
-    expect(localStorage.length).toBe(0);
+    expect(JSON.parse(pedidos.mock.calls[0]![1].body as string)).toEqual({ empresa: 'estudio-ana', usuario: 'ana', contrasena: 'Clave-de-prueba' });
+    expect(screen.getByText('Estudio Ana')).toBeInTheDocument();
+    // La sesión no debe sobrevivir al cierre de la pestaña: solo queda el código de la empresa.
+    expect(Object.keys(localStorage)).toEqual(['agenda.empresa']);
   });
 
   test('muestra el mensaje del servidor cuando las credenciales fallan', async () => {
@@ -88,6 +94,28 @@ describe('ingresar', () => {
     await ingresar();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos');
+  });
+
+  test('recuerda la empresa del equipo y permite cambiarla', async () => {
+    localStorage.setItem('agenda.empresa', 'estudio-ana');
+    abrir();
+    expect(screen.getByText('estudio-ana')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Empresa')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'No es mi empresa' }));
+    expect(screen.getByLabelText('Empresa')).toHaveValue('');
+    expect(localStorage.length).toBe(0);
+  });
+
+  test('no se puede registrar una empresa ni se recuerda una que no se comprobó', async () => {
+    servidor['/api/auth/login'] = { estado: 401, cuerpo: { detail: 'Datos incorrectos' } };
+    abrir('/registro');
+    expect(screen.getByRole('heading', { name: 'Ingresa a tu agenda' })).toBeInTheDocument();
+    expect(screen.queryByText(/regístra/i)).not.toBeInTheDocument();
+    await ingresar();
+
+    await screen.findByRole('alert');
+    expect(localStorage.length).toBe(0);
   });
 
   test('explica cuando no hay conexión', async () => {

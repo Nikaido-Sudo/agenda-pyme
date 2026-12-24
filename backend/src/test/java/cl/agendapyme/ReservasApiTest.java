@@ -5,8 +5,6 @@ import cl.agendapyme.cliente.ClienteService;
 import cl.agendapyme.horario.HorarioDatos;
 import cl.agendapyme.horario.HorarioService;
 import cl.agendapyme.horario.TramoDatos;
-import cl.agendapyme.negocio.RegistroDatos;
-import cl.agendapyme.negocio.RegistroService;
 import cl.agendapyme.seguridad.TokenService;
 import cl.agendapyme.servicio.ServicioDatos;
 import cl.agendapyme.servicio.ServicioService;
@@ -63,7 +61,7 @@ class ReservasApiTest {
     @Autowired
     private WebApplicationContext contexto;
     @Autowired
-    private RegistroService registro;
+    private NegociosDePrueba negocios;
     @Autowired
     private UsuarioRepository usuarios;
     @Autowired
@@ -346,9 +344,9 @@ class ReservasApiTest {
     // --- Apoyo ---
 
     private Negocio crearNegocio() {
-        Usuario admin = registro.registrar(new RegistroDatos("Negocio", "Admin", correo(), "Clave-de-prueba"));
+        Usuario admin = negocios.crear("Negocio");
         UUID id = admin.getNegocioId();
-        Usuario empleado = usuarios.save(new Usuario(id, "Empleado", correo(), "sin-clave", Rol.EMPLEADO));
+        Usuario empleado = usuarios.save(new Usuario(id, "Empleado", "empleado", null, "sin-clave", Rol.EMPLEADO));
         return new Negocio(id, admin.getId(), tokens.emitir(admin).token(),
                 empleado.getId(), tokens.emitir(empleado).token(),
                 clientes.crear(id, new ClienteDatos("Carla", null, null, null, null)).getId(),
@@ -406,9 +404,5 @@ class ReservasApiTest {
             solicitud = solicitud.contentType(MediaType.APPLICATION_JSON).content(json);
         }
         return solicitud.exchange();
-    }
-
-    private static String correo() {
-        return UUID.randomUUID() + "@example.com";
     }
 }

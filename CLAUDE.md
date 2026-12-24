@@ -58,17 +58,20 @@ cd frontend && npm run dev           # http://127.0.0.1:5173, necesita el backen
 ## Estado actual
 - Hecho (semana 1): entorno, esquema V1 (negocio, usuario, cliente, servicio, horario_atencion, reserva), entidades y repositorios de `Cliente` y `Servicio`.
 - Hecho (semana 2): `ClienteService` y `ServicioService` con sus records de entrada, excepciones en `comun/`, nombre de servicio único sin distinguir mayúsculas (V2), RUT opcional y único por negocio (V3) y la prueba `AislamientoNegociosTest`.
-- Hecho (semana 3): registro de negocio con su primer ADMIN, inicio de sesión con bloqueo (3 intentos, 30 minutos), JWT de 1 hora, `ManejadorErrores` y API REST de clientes y servicios con permisos por rol (`AuthApiTest`, `AislamientoApiTest`).
+- Hecho (semana 3): inicio de sesión con bloqueo (3 intentos, 30 minutos), JWT de 1 hora, `ManejadorErrores` y API REST de clientes y servicios con permisos por rol (`AuthApiTest`, `AislamientoApiTest`).
 - Hecho: gestión de empleados con contraseña inicial de cambio obligatorio, un solo ADMIN por negocio (V4), cierre inmediato de sesiones y restablecimiento de contraseñas (`EmpleadosApiTest`, `RestablecerContrasenaTest`).
 - Hecho: horario de atención con varios tramos por día, sin cruces (V5), que se guarda por semana completa (`HorarioApiTest`).
 - Hecho: reservas con bitácora de auditoría inmutable (V6), excepciones del ADMIN y tolerancia de 15 minutos (`ReservasApiTest`). Con esto el backend cubre las funciones de la v1.
-- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso, registro del negocio, cambio de contraseña, agenda por día y semana con filtro por profesional (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`), horario de atención (`horario.test.tsx`) y empleados (`empleados.test.tsx`). Falta: bitácora.
+- Hecho: alta de empresas por comando e ingreso con empresa y usuario (V8, `AdministracionNegociosTest`, `MigracionV8Test`).
+- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso por empresa y usuario (`acceso.test.tsx`), cambio de contraseña, agenda por día y semana con filtro por profesional (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`), horario de atención (`horario.test.tsx`) y empleados (`empleados.test.tsx`). Falta: bitácora.
 
 Reglas de la API:
 - `negocioId` sale siempre de `UsuarioActual` (el JWT), nunca de la URL ni del cuerpo de la solicitud.
 - Todo endpoint exige sesión salvo los permitidos en `SeguridadConfig`, y declara sus roles con `@PreAuthorize`.
 - `ManejadorErrores` traduce las excepciones: 400 datos inválidos, 401 credenciales, 404 no encontrado o ajeno, 409 duplicado, hora ocupada o edición simultánea (también si lo detecta la base), 422 regla de negocio, con un `codigo` para la pantalla.
 - Un cliente eliminado se trata como inexistente, salvo para el historial y para que el ADMIN lo restaure. No se elimina con reservas agendadas, y `ReservaService` usa `exigirParaReservar`, que bloquea la fila.
+- No hay registro público: `AdministracionNegocios` crea, lista, suspende y reactiva empresas y, como `RestablecerAdminService`, se usa solo desde los comandos del servidor, nunca desde un controlador.
+- Se ingresa con código de empresa, nombre de usuario (único por negocio) y contraseña. El correo es opcional y no identifica a nadie. Ninguna respuesta revela si otra empresa o usuario existe.
 - El RUT es un dato personal: no va en la URL, porque las URL quedan en registros e historiales.
 - `VerificadorSesion` comprueba en cada solicitud que el usuario y el negocio sigan activos y que la versión del token sea la vigente. Todo cambio que deba cerrar sesiones aumenta `versionSesion`.
 - Con el cambio de contraseña pendiente, el usuario no recibe rol y solo puede cambiarla.

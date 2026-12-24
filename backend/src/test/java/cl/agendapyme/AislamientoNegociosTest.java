@@ -266,6 +266,7 @@ class AislamientoNegociosTest {
     }
 
     private UUID crearNegocio(String nombre) {
-        return jdbc.queryForObject("INSERT INTO negocio (nombre) VALUES (?) RETURNING id", UUID.class, nombre);
+        return jdbc.queryForObject("INSERT INTO negocio (nombre, codigo) VALUES (?, ?) RETURNING id",
+                UUID.class, nombre, NegociosDePrueba.codigoNuevo());
     }
 }

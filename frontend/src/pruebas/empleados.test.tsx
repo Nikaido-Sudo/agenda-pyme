@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import { abrirCon, simular } from './servidor';
 
-const LUIS = { id: 'e1', nombre: 'Luis Vera', email: 'luis@example.com', activo: true, debeCambiarContrasena: false };
+const LUIS = { id: 'e1', nombre: 'Luis Vera', usuario: 'luis.vera', email: null, activo: true, debeCambiarContrasena: false };
 const CLAVE = 'Clave-de-prueba';
 const boton = (name: string | RegExp) => screen.getByRole('button', { name });
 
@@ -17,8 +17,9 @@ test('crea un empleado solo con una contraseña segura', async () => {
   abrirCon('ADMIN', '/empleados');
   await screen.findByText(/Aún no hay empleados/);
   await userEvent.click(boton('Nuevo empleado'));
+  expect(screen.getByText(/\/ingresar\/estudio-ana$/)).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText('Nombre'), 'Luis Vera');
-  await userEvent.type(screen.getByLabelText('Correo'), 'luis@example.com');
+  await userEvent.type(screen.getByLabelText('Usuario'), 'luis.vera');
   await userEvent.type(screen.getByLabelText('Contraseña inicial'), 'corta');
   expect(boton('Crear empleado')).toBeDisabled();
   await userEvent.clear(screen.getByLabelText('Contraseña inicial'));
@@ -27,22 +28,22 @@ test('crea un empleado solo con una contraseña segura', async () => {
 
   expect(await screen.findByText(/Empleado creado/)).toBeInTheDocument();
   expect(await screen.findByRole('button', { name: /Luis Vera.*Contraseña inicial/ })).toBeInTheDocument();
-  expect(pedidos.find((p) => p.clave === 'POST /empleados')!.cuerpo).toEqual({ nombre: 'Luis Vera', email: 'luis@example.com', contrasenaInicial: CLAVE });
+  expect(pedidos.find((p) => p.clave === 'POST /empleados')!.cuerpo).toEqual({ nombre: 'Luis Vera', usuario: 'luis.vera', email: '', contrasenaInicial: CLAVE });
 });
 
-test('un correo ya usado se explica sin perder lo escrito', async () => {
+test('un usuario ya usado se explica sin perder lo escrito', async () => {
   simular({
     'GET /empleados': [{ cuerpo: [] }],
-    'POST /empleados': [{ estado: 409, cuerpo: { detail: 'No se puede crear una cuenta con ese correo' } }],
+    'POST /empleados': [{ estado: 409, cuerpo: { detail: 'Ya existe una cuenta con ese nombre de usuario' } }],
   });
   abrirCon('ADMIN', '/empleados');
   await userEvent.click(boton('Nuevo empleado'));
   await userEvent.type(screen.getByLabelText('Nombre'), 'Luis');
-  await userEvent.type(screen.getByLabelText('Correo'), 'luis@example.com');
+  await userEvent.type(screen.getByLabelText('Usuario'), 'luis.vera');
   await userEvent.type(screen.getByLabelText('Contraseña inicial'), CLAVE);
   await userEvent.click(boton('Crear empleado'));
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('No se puede crear una cuenta con ese correo');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe una cuenta con ese nombre de usuario');
   expect(screen.getByLabelText('Nombre')).toHaveValue('Luis');
 });
 

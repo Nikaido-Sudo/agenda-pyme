@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function DetalleEmpleado({ empleado, alGuardar, alCerrar }: Props) {
-  const { id, nombre, email, activo, debeCambiarContrasena } = empleado;
+  const { id, nombre, usuario, email, activo, debeCambiarContrasena } = empleado;
   const [paso, setPaso] = useState<'ver' | 'contrasena' | 'desactivar'>('ver');
   const [contrasena, setContrasena] = useState('');
 
@@ -61,8 +61,10 @@ export function DetalleEmpleado({ empleado, alGuardar, alCerrar }: Props) {
   return (
     <Ventana key={paso} titulo={nombre} alCerrar={alCerrar}>
       <dl className="datos">
+        <dt>Usuario</dt>
+        <dd>{usuario}</dd>
         <dt>Correo</dt>
-        <dd>{email}</dd>
+        <dd>{email ?? 'Sin correo'}</dd>
         <dt>Estado</dt>
         <dd>{activo ? 'Activo' : 'Inactivo, no puede ingresar'}</dd>
         <dt>Contraseña</dt>

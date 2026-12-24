@@ -40,14 +40,20 @@ public class AutenticacionService {
     /** noRollbackFor: el intento fallido debe quedar guardado aunque se lance la excepción. */
     @Transactional(noRollbackFor = CredencialesInvalidasException.class)
     public Usuario autenticar(@NotNull @Valid LoginDatos datos) {
-        Usuario usuario = usuarios.buscarPorEmailParaActualizar(datos.email()).orElse(null);
-        // Siempre se calcula un hash, para que el tiempo no delate si el correo existe.
+        return verificar(negocios.findByCodigo(datos.empresa())
+                .flatMap(n -> usuarios.findByNegocioIdAndNombreUsuario(n.getId(), datos.usuario()))
+                .orElse(null), datos.contrasena());
+    }
+
+    /** Recibe la fila bloqueada, o null si la empresa o el usuario no existen. */
+    private Usuario verificar(Usuario usuario, String contrasena) {
+        // Siempre se calcula un hash, para que el tiempo no delate si la cuenta existe.
         boolean coincide = passwordEncoder.matches(
-                datos.contrasena(), usuario == null ? hashFalso : usuario.getPasswordHash());
+                contrasena, usuario == null ? hashFalso : usuario.getPasswordHash());
         Instant ahora = Instant.now();
 
         if (usuario == null) {
-            log.warn("Inicio de sesión fallido: correo no registrado");
+            log.warn("Inicio de sesión fallido: empresa o usuario no registrado");
             throw new CredencialesInvalidasException();
         }
         if (usuario.estaBloqueado(ahora)) {
@@ -72,9 +78,9 @@ public class AutenticacionService {
     /** Exige la contraseña actual: un token robado no basta para cambiarla, y los fallos cuentan para el bloqueo. */
     @Transactional(noRollbackFor = CredencialesInvalidasException.class)
     public Usuario cambiarContrasena(@NotNull UsuarioActual actual, @NotNull @Valid CambioContrasenaDatos datos) {
-        String email = usuarios.buscarEmail(actual.id(), actual.negocioId())
-                .orElseThrow(CredencialesInvalidasException::new);
-        Usuario usuario = autenticar(new LoginDatos(email, datos.actual()));
+        Usuario usuario = verificar(
+                usuarios.findByIdAndNegocioIdAndRol(actual.id(), actual.negocioId(), actual.rol()).orElse(null),
+                datos.actual());
         usuario.cambiarContrasena(passwordEncoder.encode(datos.nueva()));
         log.info("Contraseña cambiada: usuario={}, negocio={}", usuario.getId(), usuario.getNegocioId());
         return usuario;
