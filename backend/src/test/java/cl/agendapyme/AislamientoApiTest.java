@@ -19,6 +19,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.context.WebApplicationContext;
@@ -56,6 +57,9 @@ class AislamientoApiTest {
     @Autowired
     private ServicioService servicios;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     private MockMvcTester api;
     private UUID negocioA;
     private UUID negocioB;
@@ -85,6 +89,7 @@ class AislamientoApiTest {
         assertEstado(HttpStatus.NOT_FOUND, adminA, GET, cliente, null);
         assertEstado(HttpStatus.NOT_FOUND, adminA, PUT, cliente, CLIENTE);
         assertEstado(HttpStatus.NOT_FOUND, adminA, POST, "/api/clientes/buscar-por-rut", "{\"rut\":\"22222222-2\"}");
+        assertEstado(HttpStatus.NOT_FOUND, adminA, POST, cliente + "/eliminar", null);
         assertEstado(HttpStatus.NOT_FOUND, adminA, GET, servicio, null);
         assertEstado(HttpStatus.NOT_FOUND, adminA, PUT, servicio, SERVICIO);
         assertEstado(HttpStatus.NOT_FOUND, adminA, POST, servicio + "/activar", null);
@@ -126,6 +131,45 @@ class AislamientoApiTest {
                 .hasStatusOk().bodyJson().extractingPath("$.id").isEqualTo(propio.toString());
         assertEstado(HttpStatus.CONFLICT, empleadoA, POST, "/api/clientes", CLIENTE);
         assertEstado(HttpStatus.BAD_REQUEST, empleadoA, POST, "/api/clientes", "{\"nombre\":\"\"}");
+    }
+
+    @Test
+    void soloElAdminEliminaYRestauraClientes() {
+        UUID propio = clientes.crear(negocioA, new ClienteDatos("Ana", "11111111-1", null, null, null)).getId();
+        String ruta = "/api/clientes/" + propio;
+        String porRut = "{\"rut\":\"11111111-1\"}";
+        assertEstado(HttpStatus.FORBIDDEN, empleadoA, POST, ruta + "/eliminar", null);
+        assertEstado(HttpStatus.NOT_FOUND, adminA, POST, ruta + "/restaurar", null);
+
+        assertEstado(HttpStatus.NO_CONTENT, adminA, POST, ruta + "/eliminar", null);
+
+        // Para el uso diario es como si no existiera.
+        assertThat(enviar(empleadoA, GET, "/api/clientes", null)).hasStatusOk().bodyJson().isEqualTo("[]");
+        assertThat(enviar(empleadoA, GET, "/api/clientes?nombre=ana", null)).hasStatusOk().bodyJson().isEqualTo("[]");
+        assertEstado(HttpStatus.NOT_FOUND, empleadoA, GET, ruta, null);
+        assertEstado(HttpStatus.NOT_FOUND, empleadoA, PUT, ruta, CLIENTE);
+        assertEstado(HttpStatus.NOT_FOUND, empleadoA, POST, "/api/clientes/buscar-por-rut", porRut);
+        assertEstado(HttpStatus.NOT_FOUND, adminA, POST, ruta + "/eliminar", null);
+        // Su RUT sigue reservado, para no duplicarlo.
+        assertThat(enviar(empleadoA, POST, "/api/clientes", CLIENTE)).hasStatus(HttpStatus.CONFLICT)
+                .bodyJson().extractingPath("$.detail").asString().contains("eliminado");
+
+        assertEstado(HttpStatus.FORBIDDEN, empleadoA, GET, "/api/clientes/eliminados", null);
+        assertEstado(HttpStatus.FORBIDDEN, empleadoA, POST, ruta + "/restaurar", null);
+        assertThat(enviar(adminA, GET, "/api/clientes/eliminados", null))
+                .hasStatusOk().bodyJson().extractingPath("$[*].id").asArray().containsExactly(propio.toString());
+        assertEstado(HttpStatus.NO_CONTENT, adminA, POST, ruta + "/restaurar", null);
+        assertThat(clientes.obtener(negocioA, propio).getRut()).isEqualTo("11111111-1");
+    }
+
+    @Test
+    void noSeVenNiRestauranLosClientesEliminadosDeOtroNegocio() {
+        UUID adminB = jdbc.queryForObject("SELECT id FROM usuario WHERE negocio_id = ?", UUID.class, negocioB);
+        clientes.eliminar(negocioB, adminB, clienteB);
+
+        assertThat(enviar(adminA, GET, "/api/clientes/eliminados", null)).hasStatusOk().bodyJson().isEqualTo("[]");
+        assertEstado(HttpStatus.NOT_FOUND, adminA, POST, "/api/clientes/" + clienteB + "/restaurar", null);
+        assertThat(clientes.listarEliminados(negocioB)).extracting("id").containsExactly(clienteB);
     }
 
     @Test

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api, ErrorApi, type Profesional, type Reserva, type Servicio } from '../api/cliente';
 import { fechaLocal, hora, precio } from '../formato';
 import { useSesion } from '../sesion/Sesion';
+import { AreaTexto } from './AreaTexto';
 import { BuscadorCliente, type ClienteElegido } from './BuscadorCliente';
 import { Campo } from './Campo';
 import { useEnvio } from './useEnvio';
@@ -155,23 +156,6 @@ function Lista({ etiqueta, opciones, valor, alCambiar }: PropsLista) {
         <option value="" disabled>Elige una opción</option>
         {opciones.map((o) => <option key={o.id} value={o.id}>{o.texto}</option>)}
       </select>
-    </div>
-  );
-}
-
-interface PropsArea {
-  etiqueta: string;
-  valor: string;
-  alCambiar: (valor: string) => void;
-  requerido?: boolean;
-}
-
-function AreaTexto({ etiqueta, valor, alCambiar, requerido = false }: PropsArea) {
-  const id = useId();
-  return (
-    <div className="campo">
-      <label htmlFor={id}>{etiqueta}</label>
-      <textarea id={id} rows={2} maxLength={500} required={requerido} value={valor} onChange={(e) => alCambiar(e.target.value)} />
     </div>
   );
 }

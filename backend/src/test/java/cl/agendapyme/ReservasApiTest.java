@@ -228,6 +228,45 @@ class ReservasApiTest {
         assertRegla(crear(a.admin(), lunes(10, 0), ""), "SERVICIO_INACTIVO");
     }
 
+    // --- Cliente eliminado ---
+
+    @Test
+    void noSeEliminaUnClienteConReservasAgendadasYSuHistorialSeConserva() {
+        MvcTestResult reserva = crear(a.empleado(), lunes(10, 0), "");
+        String cliente = "/api/clientes/" + a.cliente();
+
+        assertRegla(enviar(a.admin(), POST, cliente + "/eliminar", null), "CLIENTE_CON_RESERVAS");
+        enviar(a.admin(), POST, ruta(reserva) + "/cancelar", null);
+        assertThat(enviar(a.admin(), POST, cliente + "/eliminar", null)).hasStatus(HttpStatus.NO_CONTENT);
+
+        // Ya no se le puede agendar, pero su reserva anterior sigue mostrando quién era.
+        assertThat(crear(a.admin(), lunes(11, 0), "")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(enviar(a.empleado(), GET, ruta(reserva), null))
+                .hasStatusOk().bodyJson().extractingPath("$.clienteNombre").isEqualTo("Carla");
+
+        assertThat(enviar(a.admin(), POST, cliente + "/restaurar", null)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(crear(a.empleado(), lunes(11, 0), "")).hasStatus(HttpStatus.CREATED);
+    }
+
+    @Test
+    void eliminarYAgendarALaVezNuncaDejaUnaReservaDeUnClienteEliminado() throws Exception {
+        try (var hilos = Executors.newFixedThreadPool(2)) {
+            for (int i = 0; i < 10; i++) {
+                Negocio n = crearNegocio();
+                Callable<Integer> eliminar = () ->
+                        enviar(n.admin(), POST, "/api/clientes/" + n.cliente() + "/eliminar", null).getResponse().getStatus();
+                Callable<Integer> agendar = () -> enviar(n.empleado(), POST, "/api/reservas",
+                        json(n, n.empleadoId(), lunes(10, 0), "")).getResponse().getStatus();
+                List<Integer> estados = new ArrayList<>();
+                for (var resultado : hilos.invokeAll(List.of(eliminar, agendar))) {
+                    estados.add(resultado.get());
+                }
+                // Gana una de las dos, nunca ambas.
+                assertThat(estados).isIn(List.of(204, 404), List.of(422, 201));
+            }
+        }
+    }
+
     // --- Agenda ---
 
     @Test

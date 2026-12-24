@@ -56,7 +56,7 @@ public class ReservaService {
     @Transactional
     public ReservaRespuesta crear(UsuarioActual usuario, @NotNull @Valid ReservaDatos datos) {
         UUID negocioId = usuario.negocioId();
-        clientes.obtener(negocioId, datos.clienteId());
+        clientes.exigirParaReservar(negocioId, datos.clienteId());
         exigirProfesional(negocioId, datos.profesionalId());
         Servicio servicio = exigirServicioActivo(negocioId, datos.servicioId());
         Instant fin = datos.inicio().plus(Duration.ofMinutes(servicio.getDuracionMinutos()));
@@ -81,7 +81,7 @@ public class ReservaService {
             throw new ConflictoException("La reserva cambió mientras la editabas. Vuelve a abrirla");
         }
         if (!reserva.getClienteId().equals(datos.clienteId())) {
-            clientes.obtener(negocioId, datos.clienteId());
+            clientes.exigirParaReservar(negocioId, datos.clienteId());
         }
         if (!reserva.getProfesionalId().equals(datos.profesionalId())) {
             exigirProfesional(negocioId, datos.profesionalId());

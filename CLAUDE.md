@@ -62,12 +62,13 @@ cd frontend && npm run dev           # http://127.0.0.1:5173, necesita el backen
 - Hecho: gestión de empleados con contraseña inicial de cambio obligatorio, un solo ADMIN por negocio (V4), cierre inmediato de sesiones y restablecimiento de contraseñas (`EmpleadosApiTest`, `RestablecerContrasenaTest`).
 - Hecho: horario de atención con varios tramos por día, sin cruces (V5), que se guarda por semana completa (`HorarioApiTest`).
 - Hecho: reservas con bitácora de auditoría inmutable (V6), excepciones del ADMIN y tolerancia de 15 minutos (`ReservasApiTest`). Con esto el backend cubre las funciones de la v1.
-- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso, registro del negocio, cambio de contraseña y agenda del día (crear, modificar y cerrar reservas; `agenda.test.tsx`) y servicios (`servicios.test.tsx`). Falta: clientes; empleados, horario y bitácora.
+- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso, registro del negocio, cambio de contraseña, agenda del día (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`). Falta: empleados, horario y bitácora.
 
 Reglas de la API:
 - `negocioId` sale siempre de `UsuarioActual` (el JWT), nunca de la URL ni del cuerpo de la solicitud.
 - Todo endpoint exige sesión salvo los permitidos en `SeguridadConfig`, y declara sus roles con `@PreAuthorize`.
 - `ManejadorErrores` traduce las excepciones: 400 datos inválidos, 401 credenciales, 404 no encontrado o ajeno, 409 duplicado, hora ocupada o edición simultánea (también si lo detecta la base), 422 regla de negocio, con un `codigo` para la pantalla.
+- Un cliente eliminado se trata como inexistente, salvo para el historial y para que el ADMIN lo restaure. No se elimina con reservas agendadas, y `ReservaService` usa `exigirParaReservar`, que bloquea la fila.
 - El RUT es un dato personal: no va en la URL, porque las URL quedan en registros e historiales.
 - `VerificadorSesion` comprueba en cada solicitud que el usuario y el negocio sigan activos y que la versión del token sea la vigente. Todo cambio que deba cerrar sesiones aumenta `versionSesion`.
 - Con el cambio de contraseña pendiente, el usuario no recibe rol y solo puede cambiarla.

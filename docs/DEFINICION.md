@@ -10,7 +10,7 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
 
 | Rol | Quién es | Qué puede hacer |
 | --- | --- | --- |
-| ADMIN | Dueño o encargado del negocio | Todo lo del empleado, más administrar servicios, empleados y horario de atención |
+| ADMIN | Dueño o encargado del negocio | Todo lo del empleado, más eliminar y restaurar clientes, y administrar servicios, empleados y horario de atención |
 | EMPLEADO | Profesional que atiende | Ver la agenda, crear, modificar y cancelar reservas, y registrar clientes |
 
 ## Funcionalidades de la v1
@@ -23,6 +23,9 @@ Muchas pymes de servicios agendan en cuadernos, WhatsApp o planillas. Eso provoc
 4. **Servicios:** nombre, duración en minutos, precio en pesos chilenos y estado activo o inactivo.
 5. **Horario de atención:** días y horas en que el negocio atiende, con uno o más tramos por día. Lo define el ADMIN.
 6. **Clientes:** nombre, RUT (opcional y único dentro del negocio), teléfono, correo y notas, con búsqueda por RUT o nombre.
+   - Solo el ADMIN los elimina. Es un eliminado lógico: se conserva su historial y el ADMIN puede restaurarlos.
+   - No se puede eliminar a un cliente con reservas agendadas.
+   - El RUT de un cliente eliminado sigue reservado, para no duplicarlo.
 7. **Reservas:** cliente, servicio, profesional, fecha y hora de inicio; la hora de término se calcula con la duración del servicio. Estados: AGENDADA, COMPLETADA, CANCELADA y NO_ASISTIO.
 8. **Agenda:** vista diaria y semanal, filtrable por profesional.
 

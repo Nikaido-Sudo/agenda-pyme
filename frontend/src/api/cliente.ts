@@ -31,12 +31,23 @@ export interface Cliente {
   nombre: string;
   rut: string | null;
   telefono: string | null;
+  email: string | null;
+  notas: string | null;
+}
+
+export interface ClienteEliminado {
+  id: string;
+  nombre: string;
+  rut: string | null;
+  eliminadoEn: string;
 }
 
 export interface ClienteDatos {
   nombre: string;
   rut?: string;
   telefono?: string;
+  email?: string;
+  notas?: string;
 }
 
 export interface Servicio {
@@ -174,6 +185,13 @@ export const api = {
   activarServicio: (id: string) => pedir<void>(`/servicios/${id}/activar`, { metodo: 'POST' }),
   desactivarServicio: (id: string) => pedir<void>(`/servicios/${id}/desactivar`, { metodo: 'POST' }),
   crearCliente: (datos: ClienteDatos) => pedir<Cliente>('/clientes', { metodo: 'POST', cuerpo: datos }),
+  modificarCliente: (id: string, datos: ClienteDatos) =>
+    pedir<Cliente>(`/clientes/${id}`, { metodo: 'PUT', cuerpo: datos }),
+  /** Eliminado lógico. Eliminar, ver eliminados y restaurar exigen ser ADMIN. */
+  eliminarCliente: (id: string) => pedir<void>(`/clientes/${id}/eliminar`, { metodo: 'POST' }),
+  clientesEliminados: () => pedir<ClienteEliminado[]>('/clientes/eliminados'),
+  restaurarCliente: (id: string) => pedir<void>(`/clientes/${id}/restaurar`, { metodo: 'POST' }),
+  clientes: () => pedir<Cliente[]>('/clientes'),
   /** Por nombre, o por RUT si el texto parece uno. El RUT va en el cuerpo: es un dato personal y las URL se registran. */
   buscarClientes: async (texto: string): Promise<Cliente[]> => {
     if (!pareceRut(texto)) return pedir<Cliente[]>(`/clientes?${new URLSearchParams({ nombre: texto })}`);

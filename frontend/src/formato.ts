@@ -35,3 +35,9 @@ const PRECIO = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CL
 export function precio(pesos: number): string {
   return PRECIO.format(pesos);
 }
+
+const FECHA_CORTA = new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+export function fechaCorta(instante: string): string {
+  return FECHA_CORTA.format(new Date(instante));
+}
