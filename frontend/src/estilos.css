@@ -277,7 +277,40 @@ button.control:hover:not(:disabled) { background: var(--superficie); }
 .control:disabled { color: var(--tenue); cursor: default; }
 .control.flecha { padding: 0; }
 .control svg, .ventana-cerrar svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-input.control { flex: 1; font-size: 1rem; }
+input.control { flex: 1 1 130px; font-size: 1rem; }
+
+select.control {
+  flex: 1 1 45%;
+  padding-right: 38px;
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385888f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+select.control option { background: var(--fondo); color: var(--tinta); }
+.vistas { display: flex; flex: 1 1 45%; padding: 3px; border-radius: var(--radio); background: var(--superficie); }
+.vistas button { flex: 1 0 auto; min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--tenue); font: inherit; font-size: 0.9375rem; cursor: pointer; }
+.vistas button[aria-pressed='true'] { background: var(--fondo); color: var(--tinta); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+
+/* Semana: una lista por día; en pantallas anchas, siete columnas. */
+.semana-reservas { display: grid; gap: 20px; }
+.semana-reservas li { display: grid; align-content: start; gap: 8px; }
+.semana-dia { justify-self: start; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--tenue); font: inherit; cursor: pointer; }
+.semana-dia strong { color: var(--tinta); font-size: 1.125rem; font-weight: 600; }
+.semana-dia:hover { color: var(--tinta); }
+.semana-dia.hoy, .semana-dia.hoy strong { color: var(--acento); }
+.semana-libre { padding: 0 4px; font-size: 0.875rem; }
+
+@media (min-width: 900px) {
+  .pagina.ancha { max-width: 1320px; }
+  .semana-reservas { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+  .semana-reservas li { padding: 0 6px; }
+  .semana-reservas li + li { border-left: 1px solid var(--linea); }
+  .reserva.compacta { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px; border-radius: 12px; font-size: 0.875rem; }
+  .compacta .reserva-hora { display: block; }
+  .compacta .reserva-hora span::before { content: 'a '; }
+  .compacta .reserva-estado { justify-self: start; }
+}
 
 /* Ventana: en el celular sube desde abajo, al alcance del pulgar; en el computador va al centro. */
 .ventana {
@@ -330,7 +363,8 @@ input.control { flex: 1; font-size: 1rem; }
 
 @media (min-width: 640px) {
   .agenda-controles .boton { flex: none; margin-left: auto; min-height: 44px; padding-block: 9px; }
-  input.control { flex: none; }
+  input.control, select.control, .vistas { flex: none; }
+  select.control { max-width: 220px; }
   .ventana { width: 480px; max-height: 88dvh; margin: auto; border-radius: 24px; }
   .ventana-cabecera { padding: 24px 28px 14px; }
   .ventana-cuerpo { padding: 4px 28px 28px; }

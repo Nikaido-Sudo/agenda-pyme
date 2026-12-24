@@ -21,6 +21,26 @@ export function sumarDias(fecha: Date, dias: number): Date {
   return nueva;
 }
 
+export function lunesDe(fecha: Date): Date {
+  // getDay: 0 = domingo, que aquí cierra la semana.
+  return sumarDias(fecha, -((fecha.getDay() + 6) % 7));
+}
+
+const DIA_CORTO = new Intl.DateTimeFormat('es-CL', { weekday: 'short' });
+const MES = new Intl.DateTimeFormat('es-CL', { month: 'long' });
+
+/** "lun", "mar"… */
+export function diaCorto(fecha: Date): string {
+  return DIA_CORTO.format(fecha).replace('.', '');
+}
+
+/** "21 al 27 de diciembre", o "28 de diciembre al 3 de enero" si cruza de mes. */
+export function tituloSemana(lunes: Date): string {
+  const domingo = sumarDias(lunes, 6);
+  const inicio = lunes.getMonth() === domingo.getMonth() ? '' : ` de ${MES.format(lunes)}`;
+  return `${lunes.getDate()}${inicio} al ${domingo.getDate()} de ${MES.format(domingo)}`;
+}
+
 export function hora(instante: string): string {
   return HORA.format(new Date(instante));
 }

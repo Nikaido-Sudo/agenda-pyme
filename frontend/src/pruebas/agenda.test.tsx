@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Reserva } from '../api/cliente';
-import { desdeFechaLocal, fechaLocal, sumarDias } from '../formato';
+import { desdeFechaLocal, fechaLocal, lunesDe, sumarDias, tituloSemana } from '../formato';
 import { abrirCon, simular, type Pedido, type Servidor } from './servidor';
 
 const RESERVA: Reserva = {
@@ -132,4 +132,44 @@ test('cancelar exige confirmar, y antes de la hora no se puede completar', async
 test('las fechas de la URL se validan y sumar días cruza meses', () => {
   for (const mala of [null, '', '2026-02-30', 'ayer']) expect(desdeFechaLocal(mala)).toBeNull();
   expect(fechaLocal(sumarDias(desdeFechaLocal('2026-12-31')!, 1))).toBe('2027-01-01');
+});
+
+test('la semana pide de lunes a domingo, avanza de a siete días y abre un día', async () => {
+  await screen.findByText('Carla Soto');
+  await userEvent.click(boton('Semana'));
+
+  expect(await screen.findByRole('heading', { name: '9 al 15 de marzo' })).toBeInTheDocument();
+  await waitFor(() => expect(enviados('GET /reservas').at(-1)!.ruta).toBe('/reservas?desde=2099-03-09&hasta=2099-03-15'));
+  expect(await screen.findByRole('button', { name: /Carla Soto/ })).toBeInTheDocument();
+  expect(screen.getAllByText('Sin reservas')).toHaveLength(6);
+
+  await userEvent.click(boton('Semana siguiente'));
+  await waitFor(() => expect(enviados('GET /reservas').at(-1)!.ruta).toBe('/reservas?desde=2099-03-16&hasta=2099-03-22'));
+  await userEvent.click(await screen.findByRole('button', { name: /^Ver viernes, 20 de marzo/ }));
+  expect(await screen.findByRole('heading', { name: /^Viernes, 20 de marzo/ })).toBeInTheDocument();
+});
+
+test('filtra por profesional y muestra lo recién agendado aunque sea de otra persona', async () => {
+  servidor['GET /reservas'] = [{ cuerpo: [RESERVA, { ...RESERVA, id: 'r2', clienteNombre: 'Bruno', profesionalId: 'p9', profesionalNombre: 'Exempleada' }] }];
+  servidor['POST /reservas'] = [{ estado: 201, cuerpo: RESERVA }];
+  await userEvent.click(boton('Día siguiente'));
+  await userEvent.click(boton('Día anterior'));
+  await screen.findByText('Bruno');
+  const filtro = screen.getByLabelText('Filtrar por profesional');
+  // Quien ya no está activo aparece solo porque tiene reservas ese día.
+  await userEvent.selectOptions(filtro, 'Exempleada');
+  expect(screen.queryByText('Carla Soto')).not.toBeInTheDocument();
+  expect(screen.getByText('1 reserva')).toBeInTheDocument();
+
+  await llenarNueva();
+  await userEvent.click(boton('Agendar'));
+  await waitFor(() => expect(filtro).toHaveValue(''));
+  expect(await screen.findByText('Carla Soto')).toBeInTheDocument();
+});
+
+test('la semana parte el lunes, también si es domingo o cruza de mes', () => {
+  const lunes = lunesDe(desdeFechaLocal('2027-01-03')!);
+  expect(fechaLocal(lunes)).toBe('2026-12-28');
+  expect(fechaLocal(lunesDe(lunes))).toBe('2026-12-28');
+  expect(tituloSemana(lunes)).toBe('28 de diciembre al 3 de enero');
 });
