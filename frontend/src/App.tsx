@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { Agenda } from './paginas/Agenda';
 import { CambiarContrasena } from './paginas/CambiarContrasena';
 import { Clientes } from './paginas/Clientes';
+import { Horario } from './paginas/Horario';
 import { Ingresar } from './paginas/Ingresar';
 import { Registro } from './paginas/Registro';
 import { Servicios } from './paginas/Servicios';
@@ -28,6 +29,7 @@ export function App() {
       <Route path="/" element={<Agenda />} />
       <Route path="/clientes" element={<Clientes />} />
       <Route path="/servicios" element={<Servicios />} />
+      <Route path="/horario" element={<Horario />} />
       <Route path="/contrasena" element={<CambiarContrasena />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

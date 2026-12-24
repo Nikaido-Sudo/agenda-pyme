@@ -336,6 +336,24 @@ input.control { flex: 1; font-size: 1rem; }
   .ventana-cuerpo { padding: 4px 28px 28px; }
 }
 
+/* Horario */
+.semana { margin: 0; border: 1px solid var(--linea); border-radius: 16px; }
+.dia { display: grid; gap: 10px; padding: 16px 18px; }
+.dia + .dia { border-top: 1px solid var(--linea); }
+.dia dt, .dia-nombre { font-weight: 500; }
+.dia dd { margin: 0; font-variant-numeric: tabular-nums; }
+.dia-tramos { display: grid; gap: 10px; }
+.tramo { display: flex; align-items: center; gap: 8px; }
+.tramo .control { flex: 0 1 136px; padding: 0 10px; }
+.tramo .ventana-cerrar { margin: 0; }
+.dia-acciones { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.9375rem; }
+.guardar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 20px; }
+
+@media (min-width: 640px) {
+  .dia { grid-template-columns: 130px minmax(0, 1fr); }
+  div.dia[role='group'] .dia-nombre { padding-top: 2px; }
+}
+
 /* En el celular el menú va abajo, al alcance del pulgar. */
 @media (max-width: 639px) {
   /* Un filtro aquí haría que el menú fijo se ubicara respecto de la barra y no de la pantalla. */
@@ -357,6 +375,9 @@ input.control { flex: 1; font-size: 1rem; }
 }
 
 @media (max-width: 480px) {
+  .tramo { gap: 5px; margin-right: -10px; }
+  .tramo .control { flex: 1 1 0; padding: 0 8px; }
+  .tramo .ventana-cerrar { width: 40px; }
   .cuenta-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .reserva { gap: 4px 14px; padding: 14px 16px; }
   .reserva-estado { grid-column: 2; justify-self: start; margin-top: 4px; }
