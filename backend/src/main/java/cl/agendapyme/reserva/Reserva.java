@@ -4,6 +4,15 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Hora agendada para un cliente, con un servicio y un profesional. Cada objeto es una fila de la tabla {@code reserva}.
+ *
+ * <p>Las reglas para crearla o cambiarla están en {@link ReservaService}. La base de datos agrega dos protecciones:
+ * el cliente, el servicio y el profesional deben ser del mismo negocio, y un profesional no puede tener
+ * dos reservas que se crucen, salvo que estén canceladas.
+ *
+ * <p>Guarda los ids de los datos relacionados, no los objetos: así no se cargan de la base sin necesidad.
+ */
 @Entity
 @Table(name = "reserva")
 public class Reserva {
@@ -12,6 +21,7 @@ public class Reserva {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Negocio al que pertenece. updatable = false: nunca cambia de negocio. */
     @Column(name = "negocio_id", nullable = false, updatable = false)
     private UUID negocioId;
 
@@ -21,12 +31,14 @@ public class Reserva {
     @Column(name = "servicio_id", nullable = false)
     private UUID servicioId;
 
+    /** Usuario que atiende, ADMIN o EMPLEADO. */
     @Column(name = "profesional_id", nullable = false)
     private UUID profesionalId;
 
     @Column(nullable = false)
     private Instant inicio;
 
+    /** Calculado al agendar: el inicio más la duración del servicio. */
     @Column(nullable = false)
     private Instant fin;
 
@@ -34,6 +46,7 @@ public class Reserva {
     @Column(name = "precio_clp", nullable = false)
     private int precioClp;
 
+    /** Nace AGENDADA. Se guarda como texto, para que la base sea legible y no dependa del orden del enumerado. */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoReserva estado = EstadoReserva.AGENDADA;
@@ -41,9 +54,14 @@ public class Reserva {
     @Column(length = 500)
     private String notas;
 
+    /** Usuario que la agendó. Puede no ser el que atiende. */
     @Column(name = "creado_por", nullable = false, updatable = false)
     private UUID creadoPor;
 
+    /**
+     * JPA la aumenta en cada cambio y rechaza guardar sobre una versión antigua.
+     * Así dos personas que editan la misma reserva no se pisan los cambios.
+     */
     @Version
     private long version;
 
@@ -57,6 +75,7 @@ public class Reserva {
         // Requerido por JPA
     }
 
+    /** Reserva nueva, que queda AGENDADA. El id y las fechas se asignan al guardarla. */
     public Reserva(UUID negocioId, UUID creadoPor, UUID clienteId, UUID servicioId, UUID profesionalId,
                    Instant inicio, Instant fin, int precioClp, String notas) {
         this.negocioId = negocioId;
@@ -64,6 +83,7 @@ public class Reserva {
         modificar(clienteId, servicioId, profesionalId, inicio, fin, precioClp, notas);
     }
 
+    /** Reemplaza todos los datos editables. No revisa reglas: eso lo hace antes el servicio. */
     public void modificar(UUID clienteId, UUID servicioId, UUID profesionalId,
                           Instant inicio, Instant fin, int precioClp, String notas) {
         this.clienteId = clienteId;
@@ -75,16 +95,19 @@ public class Reserva {
         this.notas = notas;
     }
 
+    /** Cambia el estado. Que el cambio esté permitido lo revisa antes el servicio. */
     public void cambiarEstado(EstadoReserva nuevo) {
         this.estado = nuevo;
     }
 
+    /** JPA lo llama solo, justo antes de insertar la fila. */
     @PrePersist
     void alCrear() {
         creadoEn = Instant.now();
         actualizadoEn = creadoEn;
     }
 
+    /** JPA lo llama solo, justo antes de guardar un cambio en la fila. */
     @PreUpdate
     void alActualizar() {
         actualizadoEn = Instant.now();
