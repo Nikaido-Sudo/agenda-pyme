@@ -36,6 +36,12 @@ public class Cliente {
     @Column(name = "actualizado_en", nullable = false)
     private Instant actualizadoEn;
 
+    @Column(name = "eliminado_en")
+    private Instant eliminadoEn;
+
+    @Column(name = "eliminado_por")
+    private UUID eliminadoPor;
+
     protected Cliente() {
         // Requerido por JPA
     }
@@ -51,6 +57,17 @@ public class Cliente {
         this.telefono = telefono;
         this.email = email;
         this.notas = notas;
+    }
+
+    /** Eliminado lógico: deja de usarse, pero conserva su historial. */
+    public void eliminar(UUID usuarioId) {
+        eliminadoEn = Instant.now();
+        eliminadoPor = usuarioId;
+    }
+
+    public void restaurar() {
+        eliminadoEn = null;
+        eliminadoPor = null;
     }
 
     @PrePersist
@@ -73,4 +90,6 @@ public class Cliente {
     public String getNotas() { return notas; }
     public Instant getCreadoEn() { return creadoEn; }
     public Instant getActualizadoEn() { return actualizadoEn; }
+    public Instant getEliminadoEn() { return eliminadoEn; }
+    public UUID getEliminadoPor() { return eliminadoPor; }
 }

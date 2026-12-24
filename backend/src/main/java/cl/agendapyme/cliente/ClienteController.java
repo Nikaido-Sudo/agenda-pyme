@@ -62,6 +62,27 @@ public class ClienteController {
         return ClienteRespuesta.desde(clientes.actualizar(usuario.negocioId(), id, datos));
     }
 
+    @GetMapping("/eliminados")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ClienteEliminadoRespuesta> listarEliminados(@AuthenticationPrincipal UsuarioActual usuario) {
+        return clientes.listarEliminados(usuario.negocioId()).stream().map(ClienteEliminadoRespuesta::desde).toList();
+    }
+
+    /** Eliminado lógico: la fila y su historial se conservan. */
+    @PostMapping("/{id}/eliminar")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(@AuthenticationPrincipal UsuarioActual usuario, @PathVariable UUID id) {
+        clientes.eliminar(usuario.negocioId(), usuario.id(), id);
+    }
+
+    @PostMapping("/{id}/restaurar")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restaurar(@AuthenticationPrincipal UsuarioActual usuario, @PathVariable UUID id) {
+        clientes.restaurar(usuario.negocioId(), usuario.id(), id);
+    }
+
     public record BusquedaRut(String rut) {
     }
 }
