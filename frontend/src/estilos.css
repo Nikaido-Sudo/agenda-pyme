@@ -1,0 +1,242 @@
+/* Parte desde el celular; los @media amplían para pantallas grandes. */
+:root {
+  color-scheme: light;
+  --fondo: light-dark(#ffffff, #0b0c0e);
+  --superficie: light-dark(#f5f5f6, #16181b);
+  --tinta: light-dark(#0b0c0e, #f2f3f5);
+  --tenue: light-dark(#63666e, #9b9fa8);
+  --linea: light-dark(#e4e5e8, #272a2f);
+  --borde: light-dark(#c9cbd1, #3c4047);
+  --acento: light-dark(#2f55f5, #7c95ff);
+  --error: light-dark(#b42318, #ff9a90);
+  --error-fondo: light-dark(#fef2f1, #2b1615);
+  --bien: light-dark(#167447, #6fd3a0);
+  --radio: 12px;
+  --foto: url('./imagenes/acceso.webp');
+  --foto-posicion: 30% center;
+}
+
+[data-tema='oscuro'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 16px/1.5 'Geist Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1 { font-size: clamp(1.75rem, 1.5rem + 1.1vw, 2.25rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.035em; text-wrap: balance; }
+
+a, .enlace { color: var(--tinta); font-weight: 500; text-decoration: underline; text-decoration-color: var(--borde); text-underline-offset: 4px; }
+a:hover, .enlace:hover { text-decoration-color: currentColor; }
+.enlace { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+.tenue { color: var(--tenue); }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.logo svg { flex: none; width: 28px; }
+.logo rect { fill: var(--tinta); }
+.logo path { fill: none; stroke: var(--fondo); stroke-width: 2.4; stroke-linecap: round; }
+.logo circle { fill: light-dark(#7c95ff, #2f55f5); }
+
+.boton-tema {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tenue);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.boton-tema:hover { background: var(--superficie); color: var(--tinta); }
+.boton-tema svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; animation: aparecer 0.35s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: rotate(-40deg) scale(0.8); } }
+
+/* Formularios. 16px en los campos evita que iPhone acerque la pantalla al escribir. */
+form { display: grid; gap: 20px; }
+.campo { display: grid; gap: 8px; }
+.campo label { font-size: 0.9375rem; font-weight: 500; }
+.campo-caja { position: relative; }
+.campo input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo);
+  color: inherit;
+  font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.campo input:hover { border-color: var(--tenue); }
+.campo input:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
+.campo input[aria-invalid] { border-color: var(--error); }
+.campo:has(.campo-ver) input { padding-right: 52px; }
+.campo-ver {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--tenue);
+  cursor: pointer;
+}
+.campo-ver:hover { color: var(--tinta); }
+.campo-ver svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.campo-error { color: var(--error); font-size: 0.9375rem; }
+
+.reglas { display: grid; gap: 3px; color: var(--tenue); font-size: 0.875rem; }
+.reglas .cumple { color: var(--bien); }
+
+.boton {
+  min-height: 48px;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: var(--fondo);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.boton:hover { opacity: 0.86; }
+.boton:disabled { background: var(--superficie); color: var(--tenue); opacity: 1; cursor: not-allowed; }
+
+.alerta, .aviso { padding: 12px 14px; border-radius: var(--radio); font-size: 0.9375rem; }
+.alerta { background: var(--error-fondo); color: var(--error); }
+.aviso { background: var(--superficie); }
+
+/* Acceso: una foto a pantalla completa y el formulario en una tarjeta sólida, para que siempre se lea bien. */
+.acceso {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.acceso::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--superficie) var(--foto) var(--foto-posicion) / cover no-repeat;
+}
+[data-tema='oscuro'] .acceso::before { filter: brightness(0.5); }
+.acceso-tarjeta {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: clamp(24px, 6vw, 40px);
+  border-radius: 24px;
+  background: var(--fondo);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.18);
+}
+.acceso-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: clamp(28px, 6vh, 48px); }
+.acceso h1 { margin-bottom: 28px; }
+.acceso h1:has(+ .acceso-intro) { margin-bottom: 10px; }
+.acceso-intro { margin-bottom: 28px; color: var(--tenue); }
+.acceso-pie { margin-top: 20px; color: var(--tenue); font-size: 0.9375rem; }
+
+@media (min-width: 900px) {
+  .acceso { padding: 32px clamp(32px, 8vw, 128px); }
+  .acceso-tarjeta { margin-right: 0; }
+}
+
+/* Aplicación */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--linea);
+  background: color-mix(in srgb, var(--fondo) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+.barra .logo { margin-right: auto; }
+.cuenta { position: relative; }
+.cuenta summary { display: flex; align-items: center; gap: 12px; min-height: 44px; border-radius: 99px; list-style: none; cursor: pointer; }
+.cuenta summary::-webkit-details-marker { display: none; }
+.cuenta-nombre { overflow: hidden; max-width: 30vw; color: var(--tenue); font-size: 0.9375rem; text-overflow: ellipsis; white-space: nowrap; }
+.cuenta summary:hover .cuenta-nombre { color: var(--tinta); }
+.iniciales {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: var(--superficie);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.cuenta-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  display: grid;
+  width: max-content;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: var(--fondo);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+}
+.cuenta-menu > * { padding: 10px 12px; border-radius: 10px; }
+.cuenta-menu p { color: var(--tenue); font-size: 0.875rem; }
+.cuenta-menu a, .cuenta-menu button { border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.cuenta-menu a:hover, .cuenta-menu button:hover { background: var(--superficie); }
+
+.pagina {
+  display: grid;
+  gap: 28px;
+  max-width: 800px;
+  margin-inline: auto;
+  padding: clamp(32px, 6vw, 64px) max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.resumen { margin-top: 8px; color: var(--tenue); }
+.resumen strong { color: var(--tinta); font-weight: 500; }
+.vacio { padding: 48px 24px; border: 1px dashed var(--borde); border-radius: 16px; color: var(--tenue); text-align: center; }
+
+.reservas { display: grid; gap: 10px; }
+.reservas li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+}
+.reservas .proxima { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+.reserva-hora { display: grid; align-content: start; font-weight: 500; font-variant-numeric: tabular-nums; }
+.reserva-hora span { color: var(--tenue); font-weight: 400; }
+.reserva-cliente { font-weight: 500; overflow-wrap: anywhere; }
+.reserva-estado { align-self: start; padding: 2px 10px; border: 1px solid var(--linea); border-radius: 99px; color: var(--tenue); font-size: 0.8125rem; }
+.cancelada .reserva-cliente, .cancelada .reserva-hora { color: var(--tenue); font-weight: 400; text-decoration: line-through; }
+
+@media (max-width: 480px) {
+  .cuenta-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reservas li { gap: 4px 14px; padding: 14px 16px; }
+  .reserva-estado { grid-column: 2; justify-self: start; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

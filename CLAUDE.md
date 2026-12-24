@@ -15,7 +15,7 @@ Sistema web de reservas y clientes para pymes de servicios, con varios negocios 
 - Spring Boot 4: Web, Security, Data JPA, Validation, Actuator
 - PostgreSQL 18 en Docker Compose, migraciones con Flyway
 - Pruebas: JUnit 5, AssertJ, Testcontainers (`TestcontainersConfiguration`)
-- Frontend (pendiente): React + TypeScript con Vite
+- Frontend: React + TypeScript con Vite, pruebas con Vitest. Node 26 LTS instalado con nvm
 
 ## Comandos
 ```bash
@@ -23,12 +23,15 @@ docker compose start                 # levantar PostgreSQL (desde la raíz)
 docker compose ps                    # debe mostrar "healthy"
 cd backend && ./mvnw test            # ejecutar todas las pruebas
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx512m"
+cd frontend && npm test              # tipos y pruebas del frontend
+cd frontend && npm run dev           # http://127.0.0.1:5173, necesita el backend
 ```
 
 ## Estructura
 - `backend/src/main/java/cl/agendapyme/<modulo>/`: un paquete por módulo de negocio (`cliente`, `servicio`, `reserva`...), con entidad, repositorio, servicio y datos de entrada.
 - `backend/src/main/java/cl/agendapyme/comun/`: excepciones y utilidades compartidas.
 - `backend/src/main/resources/db/migration/`: migraciones Flyway (`V<n>__descripcion.sql`).
+- `frontend/src/`: `api/` (único lugar que llama al backend), `sesion/`, `paginas/`, `componentes/` y `pruebas/`. `estilos.css` parte desde el celular.
 
 ## Reglas de seguridad (no negociables)
 1. **Aislamiento entre negocios:** toda consulta se filtra por `negocioId`. Los repositorios extienden `org.springframework.data.repository.Repository`, **no** `JpaRepository`, y **no exponen `findById`**: solo métodos como `findByIdAndNegocioId`.
@@ -59,7 +62,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx512m"
 - Hecho: gestión de empleados con contraseña inicial de cambio obligatorio, un solo ADMIN por negocio (V4), cierre inmediato de sesiones y restablecimiento de contraseñas (`EmpleadosApiTest`, `RestablecerContrasenaTest`).
 - Hecho: horario de atención con varios tramos por día, sin cruces (V5), que se guarda por semana completa (`HorarioApiTest`).
 - Hecho: reservas con bitácora de auditoría inmutable (V6), excepciones del ADMIN y tolerancia de 15 minutos (`ReservasApiTest`). Con esto el backend cubre las funciones de la v1.
-- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Orden: inicio de sesión y cambio de contraseña; agenda; clientes y servicios; empleados, horario y bitácora.
+- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso, registro del negocio, cambio de contraseña y reservas de hoy. Falta: agenda; clientes y servicios; empleados, horario y bitácora.
 
 Reglas de la API:
 - `negocioId` sale siempre de `UsuarioActual` (el JWT), nunca de la URL ni del cuerpo de la solicitud.
