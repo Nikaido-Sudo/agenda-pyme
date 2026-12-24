@@ -3,6 +3,7 @@ import { Agenda } from './paginas/Agenda';
 import { CambiarContrasena } from './paginas/CambiarContrasena';
 import { Ingresar } from './paginas/Ingresar';
 import { Registro } from './paginas/Registro';
+import { Servicios } from './paginas/Servicios';
 import { useSesion } from './sesion/Sesion';
 
 /** Decide qué pantallas existen según la sesión. Es comodidad, no seguridad: los permisos los aplica el backend. */
@@ -24,6 +25,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<Agenda />} />
+      <Route path="/servicios" element={<Servicios />} />
       <Route path="/contrasena" element={<CambiarContrasena />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

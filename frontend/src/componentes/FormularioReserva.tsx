@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router';
 import { api, ErrorApi, type Profesional, type Reserva, type Servicio } from '../api/cliente';
 import { fechaLocal, hora, precio } from '../formato';
+import { useSesion } from '../sesion/Sesion';
 import { BuscadorCliente, type ClienteElegido } from './BuscadorCliente';
 import { Campo } from './Campo';
 import { useEnvio } from './useEnvio';
@@ -16,6 +18,7 @@ interface Props {
 }
 
 export function FormularioReserva({ dia, reserva, alGuardar, alCerrar }: Props) {
+  const esAdmin = useSesion().sesion?.rol === 'ADMIN';
   const [servicios, setServicios] = useState<Servicio[] | null>(null);
   const [profesionales, setProfesionales] = useState<Profesional[] | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
@@ -102,7 +105,13 @@ export function FormularioReserva({ dia, reserva, alGuardar, alCerrar }: Props) 
       ) : !servicios ? (
         <p className="tenue">Cargando…</p>
       ) : opcionesServicio.length === 0 ? (
-        <p className="aviso">Aún no hay servicios activos. El administrador debe crear uno antes de agendar.</p>
+        <div className="acciones">
+          <p>
+            Para agendar hace falta al menos un servicio activo: define cuánto dura la reserva y su precio.
+            {!esAdmin && ' Pídele al administrador que cree uno.'}
+          </p>
+          {esAdmin && <Link className="boton" to="/servicios">Ir a Servicios</Link>}
+        </div>
       ) : (
         <form onSubmit={enviar}>
           <BuscadorCliente elegido={cliente} alElegir={setCliente} />

@@ -171,7 +171,11 @@ form { display: grid; gap: 20px; }
   background: color-mix(in srgb, var(--fondo) 88%, transparent);
   backdrop-filter: blur(12px);
 }
-.barra .logo { margin-right: auto; }
+.menu { display: flex; gap: 4px; margin: 0 auto 0 20px; }
+.menu a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; color: var(--tenue); font-size: 0.9375rem; text-decoration: none; }
+.menu a:hover { color: var(--tinta); }
+.menu a[aria-current] { background: var(--superficie); color: var(--tinta); }
+.menu svg { display: none; width: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .cuenta { position: relative; }
 .cuenta summary { display: flex; align-items: center; gap: 12px; min-height: 44px; border-radius: 99px; list-style: none; cursor: pointer; }
 .cuenta summary::-webkit-details-marker { display: none; }
@@ -243,6 +247,15 @@ form { display: grid; gap: 20px; }
 .reserva-estado { align-self: start; padding: 2px 10px; border: 1px solid var(--linea); border-radius: 99px; color: var(--tenue); font-size: 0.8125rem; }
 .cancelada .reserva-cliente, .cancelada .reserva-hora { color: var(--tenue); font-weight: 400; text-decoration: line-through; }
 
+.titulo-accion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.servicio { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border: 1px solid var(--linea); border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; }
+button.servicio { cursor: pointer; transition: background 0.15s; }
+button.servicio:hover { background: var(--superficie); }
+.servicio .reserva-detalle { flex: 1; }
+.servicio .reserva-estado { align-self: center; margin: 0; }
+.servicio-precio { font-weight: 500; font-variant-numeric: tabular-nums; }
+a.boton { display: grid; place-items: center; color: var(--fondo); text-decoration: none; }
+
 .agenda-cabecera { display: grid; gap: 20px; }
 .agenda-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .agenda-controles .boton { flex: 1 1 100%; }
@@ -289,7 +302,7 @@ input.control { flex: 1; font-size: 1rem; }
 .ventana-cerrar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--tenue); cursor: pointer; }
 .ventana-cerrar:hover { background: var(--superficie); color: var(--tinta); }
 
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
 .campo select {
   padding-right: 42px;
   appearance: none;
@@ -321,6 +334,25 @@ input.control { flex: 1; font-size: 1rem; }
   .ventana { width: 480px; max-height: 88dvh; margin: auto; border-radius: 24px; }
   .ventana-cabecera { padding: 24px 28px 14px; }
   .ventana-cuerpo { padding: 4px 28px 28px; }
+}
+
+/* En el celular el menú va abajo, al alcance del pulgar. */
+@media (max-width: 639px) {
+  /* Un filtro aquí haría que el menú fijo se ubicara respecto de la barra y no de la pantalla. */
+  .barra { background: var(--fondo); backdrop-filter: none; }
+  .barra .logo { margin-right: auto; }
+  .menu {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 6px 12px max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--linea);
+    background: var(--fondo);
+  }
+  .menu a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 4px; border-radius: 12px; font-size: 0.8125rem; }
+  .menu a[aria-current] { background: none; }
+  .menu svg { display: block; }
+  .pagina { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 480px) {
