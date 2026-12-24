@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { Agenda } from './paginas/Agenda';
 import { CambiarContrasena } from './paginas/CambiarContrasena';
 import { Ingresar } from './paginas/Ingresar';
-import { Inicio } from './paginas/Inicio';
 import { Registro } from './paginas/Registro';
 import { useSesion } from './sesion/Sesion';
 
@@ -23,7 +23,7 @@ export function App() {
   }
   return (
     <Routes>
-      <Route path="/" element={<Inicio />} />
+      <Route path="/" element={<Agenda />} />
       <Route path="/contrasena" element={<CambiarContrasena />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

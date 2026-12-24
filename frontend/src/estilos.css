@@ -68,9 +68,9 @@ a:hover, .enlace:hover { text-decoration-color: currentColor; }
 /* Formularios. 16px en los campos evita que iPhone acerque la pantalla al escribir. */
 form { display: grid; gap: 20px; }
 .campo { display: grid; gap: 8px; }
-.campo label { font-size: 0.9375rem; font-weight: 500; }
+.campo label, .campo-titulo { font-size: 0.9375rem; font-weight: 500; }
 .campo-caja { position: relative; }
-.campo input {
+.campo :is(input, select, textarea) {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -81,8 +81,8 @@ form { display: grid; gap: 20px; }
   font: inherit;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.campo input:hover { border-color: var(--tenue); }
-.campo input:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
+.campo :is(input, select, textarea):hover { border-color: var(--tenue); }
+.campo :is(input, select, textarea):focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
 .campo input[aria-invalid] { border-color: var(--error); }
 .campo:has(.campo-ver) input { padding-right: 52px; }
 .campo-ver {
@@ -219,14 +219,23 @@ form { display: grid; gap: 20px; }
 .vacio { padding: 48px 24px; border: 1px dashed var(--borde); border-radius: 16px; color: var(--tenue); text-align: center; }
 
 .reservas { display: grid; gap: 10px; }
-.reservas li {
+.reserva {
   display: grid;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   gap: 16px;
+  width: 100%;
   padding: 16px 18px;
   border: 1px solid var(--linea);
   border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
 }
+.reserva:hover { background: var(--superficie); }
+.reserva-detalle > span { display: block; }
 .reservas .proxima { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
 .reserva-hora { display: grid; align-content: start; font-weight: 500; font-variant-numeric: tabular-nums; }
 .reserva-hora span { color: var(--tenue); font-weight: 400; }
@@ -234,9 +243,89 @@ form { display: grid; gap: 20px; }
 .reserva-estado { align-self: start; padding: 2px 10px; border: 1px solid var(--linea); border-radius: 99px; color: var(--tenue); font-size: 0.8125rem; }
 .cancelada .reserva-cliente, .cancelada .reserva-hora { color: var(--tenue); font-weight: 400; text-decoration: line-through; }
 
+.agenda-cabecera { display: grid; gap: 20px; }
+.agenda-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.agenda-controles .boton { flex: 1 1 100%; }
+.control {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+button.control:hover:not(:disabled) { background: var(--superficie); }
+.control:disabled { color: var(--tenue); cursor: default; }
+.control.flecha { padding: 0; }
+.control svg, .ventana-cerrar svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+input.control { flex: 1; font-size: 1rem; }
+
+/* Ventana: en el celular sube desde abajo, al alcance del pulgar; en el computador va al centro. */
+.ventana {
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--fondo);
+  color: inherit;
+}
+.ventana::backdrop { background: rgb(0 0 0 / 0.45); }
+/* Solo se desplaza el contenido: el título y el botón de cerrar quedan siempre a la vista. */
+.ventana[open] { display: flex; flex-direction: column; animation: subir 0.22s ease-out; }
+@keyframes subir { from { opacity: 0; transform: translateY(24px); } }
+.ventana-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 20px 14px; }
+.ventana-cuerpo { padding: 4px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ventana h2 { margin: 0; font-size: 1.375rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.ventana-cerrar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--tenue); cursor: pointer; }
+.ventana-cerrar:hover { background: var(--superficie); color: var(--tinta); }
+
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.campo select {
+  padding-right: 42px;
+  appearance: none;
+  background: var(--fondo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385888f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat;
+  text-overflow: ellipsis;
+}
+.campo textarea { min-height: 76px; resize: vertical; }
+.casilla { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.casilla input { flex: none; width: 20px; height: 20px; accent-color: var(--acento); }
+.boton.suave { border: 1px solid var(--borde); background: none; color: inherit; }
+.boton.peligro { background: var(--error); color: var(--fondo); }
+.enlace-peligro { min-height: 44px; border: 0; background: none; color: var(--error); font: inherit; font-weight: 500; cursor: pointer; }
+.acciones { display: grid; gap: 10px; margin-top: 24px; }
+
+.datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; margin: 0; }
+.datos dt { color: var(--tenue); }
+.datos dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+
+.resultados { display: grid; margin-top: 4px; padding: 4px; border: 1px solid var(--linea); border-radius: var(--radio); }
+.resultados button { width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.resultados button:hover { background: var(--superficie); }
+.elegido { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 14px; border-radius: var(--radio); background: var(--superficie); }
+.elegido span { overflow-wrap: anywhere; }
+.nuevo-cliente { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--linea); border-radius: 16px; }
+
+@media (min-width: 640px) {
+  .agenda-controles .boton { flex: none; margin-left: auto; min-height: 44px; padding-block: 9px; }
+  input.control { flex: none; }
+  .ventana { width: 480px; max-height: 88dvh; margin: auto; border-radius: 24px; }
+  .ventana-cabecera { padding: 24px 28px 14px; }
+  .ventana-cuerpo { padding: 4px 28px 28px; }
+}
+
 @media (max-width: 480px) {
   .cuenta-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .reservas li { gap: 4px 14px; padding: 14px 16px; }
+  .reserva { gap: 4px 14px; padding: 14px 16px; }
   .reserva-estado { grid-column: 2; justify-self: start; margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

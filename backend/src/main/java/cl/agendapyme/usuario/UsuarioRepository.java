@@ -22,6 +22,8 @@ public interface UsuarioRepository extends Repository<Usuario, UUID> {
 
     List<Usuario> findByNegocioIdAndRolOrderByNombreAsc(UUID negocioId, Rol rol);
 
+    List<Usuario> findByNegocioIdAndActivoTrueOrderByNombreAsc(UUID negocioId);
+
     @Query("SELECT u.email FROM Usuario u WHERE u.id = :id AND u.negocioId = :negocioId")
     Optional<String> buscarEmail(@Param("id") UUID id, @Param("negocioId") UUID negocioId);
 

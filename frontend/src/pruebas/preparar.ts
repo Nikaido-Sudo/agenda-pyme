@@ -9,3 +9,11 @@ afterEach(() => {
   localStorage.clear();
   usarToken(null);
 });
+
+// jsdom no implementa las ventanas de <dialog>.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};

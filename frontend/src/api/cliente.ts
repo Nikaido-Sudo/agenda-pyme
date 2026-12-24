@@ -26,6 +26,47 @@ export interface Reserva {
   version: number;
 }
 
+export interface Cliente {
+  id: string;
+  nombre: string;
+  rut: string | null;
+  telefono: string | null;
+}
+
+export interface ClienteDatos {
+  nombre: string;
+  rut?: string;
+  telefono?: string;
+}
+
+export interface Servicio {
+  id: string;
+  nombre: string;
+  duracionMinutos: number;
+  precioClp: number;
+}
+
+export interface Profesional {
+  id: string;
+  nombre: string;
+  /** Es la persona conectada. */
+  propio: boolean;
+}
+
+export interface ReservaDatos {
+  clienteId: string;
+  servicioId: string;
+  profesionalId: string;
+  inicio: string;
+  notas: string;
+  confirmarFueraDeHorario?: boolean;
+  motivo?: string;
+  /** Obligatoria al modificar: permite detectar que otra persona la cambió antes. */
+  version?: number;
+}
+
+export type Cierre = 'cancelar' | 'completar' | 'no-asistio';
+
 export interface RegistroDatos {
   nombreNegocio: string;
   nombreUsuario: string;
@@ -103,6 +144,10 @@ async function pedir<T>(ruta: string, { metodo = 'GET', cuerpo, publico = false 
   throw new ErrorApi(respuesta.status, mensaje ?? 'No se pudo completar la acción.', problema.codigo, problema.errores);
 }
 
+export function pareceRut(texto: string): boolean {
+  return /^\d{7,8}[\dk]$/i.test(texto.replace(/[.\-\s]/g, ''));
+}
+
 export const api = {
   ingresar: (email: string, contrasena: string) =>
     pedir<Sesion>('/auth/login', { metodo: 'POST', cuerpo: { email, contrasena }, publico: true }),
@@ -112,4 +157,21 @@ export const api = {
   /** Fechas AAAA-MM-DD, ambas incluidas. */
   reservas: (desde: string, hasta: string) =>
     pedir<Reserva[]>(`/reservas?${new URLSearchParams({ desde, hasta })}`),
+  crearReserva: (datos: ReservaDatos) => pedir<Reserva>('/reservas', { metodo: 'POST', cuerpo: datos }),
+  modificarReserva: (id: string, datos: ReservaDatos) =>
+    pedir<Reserva>(`/reservas/${id}`, { metodo: 'PUT', cuerpo: datos }),
+  cerrarReserva: (id: string, accion: Cierre) => pedir<Reserva>(`/reservas/${id}/${accion}`, { metodo: 'POST' }),
+  profesionales: () => pedir<Profesional[]>('/profesionales'),
+  serviciosActivos: () => pedir<Servicio[]>('/servicios?soloActivos=true'),
+  crearCliente: (datos: ClienteDatos) => pedir<Cliente>('/clientes', { metodo: 'POST', cuerpo: datos }),
+  /** Por nombre, o por RUT si el texto parece uno. El RUT va en el cuerpo: es un dato personal y las URL se registran. */
+  buscarClientes: async (texto: string): Promise<Cliente[]> => {
+    if (!pareceRut(texto)) return pedir<Cliente[]>(`/clientes?${new URLSearchParams({ nombre: texto })}`);
+    try {
+      return [await pedir<Cliente>('/clientes/buscar-por-rut', { metodo: 'POST', cuerpo: { rut: texto } })];
+    } catch (e) {
+      if (e instanceof ErrorApi && (e.estado === 404 || e.estado === 400)) return [];
+      throw e;
+    }
+  },
 };
