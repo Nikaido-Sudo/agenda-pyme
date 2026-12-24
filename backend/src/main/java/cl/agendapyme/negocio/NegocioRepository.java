@@ -19,6 +19,9 @@ public interface NegocioRepository extends Repository<Negocio, UUID> {
     @Query("SELECT n FROM Negocio n WHERE n.id = :id")
     Optional<Negocio> bloquear(@Param("id") UUID id);
 
+    @Query("SELECT n.zonaHoraria FROM Negocio n WHERE n.id = :id")
+    Optional<String> buscarZonaHoraria(@Param("id") UUID id);
+
     @Query("SELECT n.nombre FROM Negocio n WHERE n.id = :id")
     Optional<String> buscarNombre(@Param("id") UUID id);
 }

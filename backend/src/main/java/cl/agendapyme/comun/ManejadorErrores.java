@@ -23,6 +23,7 @@ import java.util.TreeMap;
 public class ManejadorErrores extends ResponseEntityExceptionHandler {
 
     private static final String UNICIDAD_VIOLADA = "23505";
+    private static final String TRASLAPE = "23P01";
 
     @ExceptionHandler
     ProblemDetail noEncontrado(RecursoNoEncontradoException e) {
@@ -32,6 +33,18 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail duplicado(RecursoDuplicadoException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler
+    ProblemDetail conflicto(ConflictoException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler
+    ProblemDetail reglaNegocio(ReglaNegocioException e) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+        problema.setProperty("codigo", e.getCodigo());
+        return problema;
     }
 
     @ExceptionHandler
@@ -55,12 +68,15 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
         return problema;
     }
 
-    /** Dos solicitudes simultáneas: la base rechaza la segunda. Cualquier otro caso es un error nuestro (500). */
+    /** La base rechaza un duplicado o una hora ocupada, también con solicitudes simultáneas. Cualquier otro caso es un error nuestro (500). */
     @ExceptionHandler
     ProblemDetail integridad(DataIntegrityViolationException e) {
         for (Throwable causa = e; causa != null; causa = causa.getCause()) {
             if (causa instanceof SQLException sql && UNICIDAD_VIOLADA.equals(sql.getSQLState())) {
                 return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Ya existe un registro con esos datos");
+            }
+            if (causa instanceof SQLException sql && TRASLAPE.equals(sql.getSQLState())) {
+                return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Esa hora ya está ocupada");
             }
         }
         throw e;
