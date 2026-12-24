@@ -70,7 +70,7 @@ form { display: grid; gap: 20px; }
 .campo { display: grid; gap: 8px; }
 .campo label, .campo-titulo { font-size: 0.9375rem; font-weight: 500; }
 .campo-caja { position: relative; }
-.campo :is(input, select, textarea) {
+.campo :is(input, textarea) {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -81,8 +81,8 @@ form { display: grid; gap: 20px; }
   font: inherit;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.campo :is(input, select, textarea):hover { border-color: var(--tenue); }
-.campo :is(input, select, textarea):focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
+.campo :is(input, textarea):hover { border-color: var(--tenue); }
+.campo :is(input, textarea):focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
 .campo input[aria-invalid] { border-color: var(--error); }
 .campo:has(.campo-ver) input { padding-right: 52px; }
 .campo-ver {
@@ -258,7 +258,6 @@ a.boton { display: grid; place-items: center; color: var(--fondo); text-decorati
 
 .agenda-cabecera { display: grid; gap: 20px; }
 .agenda-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.agenda-controles .boton { flex: 1 1 100%; }
 .control {
   display: grid;
   place-items: center;
@@ -279,15 +278,19 @@ button.control:hover:not(:disabled) { background: var(--superficie); }
 .control svg, .ventana-cerrar svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 input.control { flex: 1 1 130px; font-size: 1rem; }
 
-select.control {
-  flex: 1 1 45%;
-  padding-right: 38px;
-  appearance: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385888f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat;
-  font-size: 1rem;
-  text-overflow: ellipsis;
-}
-select.control option { background: var(--fondo); color: var(--tinta); }
+/* Lista desplegable propia: en un formulario empuja lo que sigue; en el filtro flota. */
+.selector { position: relative; min-width: 0; }
+.selector-boton { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px 0 14px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.selector-boton:hover { border-color: var(--tenue); }
+.selector-boton span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-boton svg { flex: none; width: 18px; fill: none; stroke: var(--tenue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.selector-lista { max-height: min(280px, 45dvh); margin: 4px 0 0; padding: 4px; overflow-y: auto; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--fondo); list-style: none; }
+.selector-lista li { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 9px; overflow-wrap: anywhere; cursor: pointer; }
+.selector-lista li.activa { background: var(--superficie); }
+.selector-lista li[aria-selected='true'] { font-weight: 600; }
+.filtro { flex: 1 1 45%; }
+.filtro .selector-boton { min-height: 44px; border-color: var(--linea); }
+.filtro .selector-lista { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
 .vistas { display: flex; flex: 1 1 45%; padding: 3px; border-radius: var(--radio); background: var(--superficie); }
 .vistas button { flex: 1 0 auto; min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--tenue); font: inherit; font-size: 0.9375rem; cursor: pointer; }
 .vistas button[aria-pressed='true'] { background: var(--fondo); color: var(--tinta); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
@@ -336,12 +339,6 @@ select.control option { background: var(--fondo); color: var(--tinta); }
 .ventana-cerrar:hover { background: var(--superficie); color: var(--tinta); }
 
 .dos { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
-.campo select {
-  padding-right: 42px;
-  appearance: none;
-  background: var(--fondo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385888f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat;
-  text-overflow: ellipsis;
-}
 .campo textarea { min-height: 76px; resize: vertical; }
 .casilla { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .casilla input { flex: none; width: 20px; height: 20px; accent-color: var(--acento); }
@@ -362,9 +359,10 @@ select.control option { background: var(--fondo); color: var(--tinta); }
 .nuevo-cliente { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--linea); border-radius: 16px; }
 
 @media (min-width: 640px) {
-  .agenda-controles .boton { flex: none; margin-left: auto; min-height: 44px; padding-block: 9px; }
-  input.control, select.control, .vistas { flex: none; }
-  select.control { max-width: 220px; }
+  .agenda-cabecera { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .agenda-controles { grid-row: 2; grid-column: 1 / -1; }
+  input.control, .vistas { flex: none; }
+  .filtro { flex: 0 0 200px; }
   .ventana { width: 480px; max-height: 88dvh; margin: auto; border-radius: 24px; }
   .ventana-cabecera { padding: 24px 28px 14px; }
   .ventana-cuerpo { padding: 4px 28px 28px; }

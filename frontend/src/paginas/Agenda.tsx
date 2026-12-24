@@ -4,6 +4,7 @@ import { api, type Profesional, type Reserva } from '../api/cliente';
 import { Barra } from '../componentes/Barra';
 import { DetalleReserva } from '../componentes/DetalleReserva';
 import { FormularioReserva } from '../componentes/FormularioReserva';
+import { Selector } from '../componentes/Selector';
 import { SemanaReservas } from '../componentes/SemanaReservas';
 import { TarjetaReserva } from '../componentes/TarjetaReserva';
 import { desdeFechaLocal, fechaLocal, hora, lunesDe, sumarDias, tituloDia, tituloSemana } from '../formato';
@@ -118,14 +119,20 @@ export function Agenda() {
               <button type="button" aria-pressed={semanal} onClick={() => ir({ vista: 'semana' })}>Semana</button>
             </div>
             {(opciones.size > 1 || profesionalId) && (
-              <select className="control" aria-label="Filtrar por profesional" value={profesionalId} onChange={(e) => ir({ profesional: e.target.value })}>
-                <option value="">Todo el equipo</option>
-                {[...opciones].map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
-                {profesionalId && !opciones.has(profesionalId) && <option value={profesionalId}>Otra persona</option>}
-              </select>
+              <Selector
+                className="filtro"
+                nombre="Filtrar por profesional"
+                opciones={[
+                  { id: '', texto: 'Todo el equipo' },
+                  ...[...opciones].map(([id, texto]) => ({ id, texto })),
+                  ...(profesionalId && !opciones.has(profesionalId) ? [{ id: profesionalId, texto: 'Otra persona' }] : []),
+                ]}
+                valor={profesionalId}
+                alCambiar={(profesional) => ir({ profesional })}
+              />
             )}
-            <button type="button" className="boton" onClick={() => setAbierta({ tipo: 'nueva' })}>Nueva reserva</button>
           </div>
+          <button type="button" className="boton" onClick={() => setAbierta({ tipo: 'nueva' })}>Nueva reserva</button>
         </div>
         {error && <p className="alerta" role="alert">{error}</p>}
         {!error && !reservas && <p className="tenue">Cargando reservas…</p>}

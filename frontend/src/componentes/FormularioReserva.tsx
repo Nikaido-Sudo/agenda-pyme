@@ -6,6 +6,7 @@ import { useSesion } from '../sesion/Sesion';
 import { AreaTexto } from './AreaTexto';
 import { BuscadorCliente, type ClienteElegido } from './BuscadorCliente';
 import { Campo } from './Campo';
+import { Selector, type Opcion } from './Selector';
 import { useEnvio } from './useEnvio';
 import { Ventana } from './Ventana';
 
@@ -64,6 +65,8 @@ export function FormularioReserva({ dia, reserva, alGuardar, alCerrar }: Props) 
 
   const { enviar, enviando, mensaje } = useEnvio(async () => {
     if (!cliente) throw new ErrorApi(0, 'Elige un cliente o crea uno nuevo.');
+    if (!servicioId) throw new ErrorApi(0, 'Elige un servicio.');
+    if (!profesionalId) throw new ErrorApi(0, 'Elige quién atiende.');
     // Sin zona, la fecha y hora se leen en la del equipo, igual que como se muestran.
     const inicio = new Date(`${fecha}T${horaInicio}`);
     if (Number.isNaN(inicio.getTime())) throw new ErrorApi(0, 'Revisa la fecha y la hora.');
@@ -142,7 +145,7 @@ export function FormularioReserva({ dia, reserva, alGuardar, alCerrar }: Props) 
 
 interface PropsLista {
   etiqueta: string;
-  opciones: { id: string; texto: string }[];
+  opciones: Opcion[];
   valor: string;
   alCambiar: (valor: string) => void;
 }
@@ -152,10 +155,7 @@ function Lista({ etiqueta, opciones, valor, alCambiar }: PropsLista) {
   return (
     <div className="campo">
       <label htmlFor={id}>{etiqueta}</label>
-      <select id={id} required value={valor} onChange={(e) => alCambiar(e.target.value)}>
-        <option value="" disabled>Elige una opción</option>
-        {opciones.map((o) => <option key={o.id} value={o.id}>{o.texto}</option>)}
-      </select>
+      <Selector id={id} opciones={opciones} valor={valor} alCambiar={alCambiar} />
     </div>
   );
 }
