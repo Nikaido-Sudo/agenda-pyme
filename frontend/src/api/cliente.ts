@@ -30,6 +30,21 @@ export interface Reserva {
   version: number;
 }
 
+/** Una acción sobre una reserva y cómo quedó después de ella. */
+export interface RegistroBitacora {
+  accion: 'CREAR' | 'MODIFICAR' | 'CANCELAR' | 'COMPLETAR' | 'NO_ASISTIO';
+  fecha: string;
+  usuarioNombre: string;
+  motivo: string | null;
+  fueraDeHorario: boolean;
+  clienteNombre: string;
+  servicioNombre: string;
+  profesionalNombre: string;
+  inicio: string;
+  fin: string;
+  precioClp: number;
+}
+
 export interface Cliente {
   id: string;
   nombre: string;
@@ -188,6 +203,8 @@ export const api = {
   modificarReserva: (id: string, datos: ReservaDatos) =>
     pedir<Reserva>(`/reservas/${id}`, { metodo: 'PUT', cuerpo: datos }),
   cerrarReserva: (id: string, accion: Cierre) => pedir<Reserva>(`/reservas/${id}/${accion}`, { metodo: 'POST' }),
+  /** Exige ser ADMIN. */
+  bitacora: (id: string) => pedir<RegistroBitacora[]>(`/reservas/${id}/bitacora`),
   horario: () => pedir<{ tramos: Tramo[] }>('/horario'),
   /** Reemplaza la semana completa. Exige ser ADMIN. */
   guardarHorario: (tramos: Tramo[]) => pedir<{ tramos: Tramo[] }>('/horario', { metodo: 'PUT', cuerpo: { tramos } }),

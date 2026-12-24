@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { api, type Cierre, type Reserva } from '../api/cliente';
 import { hora, precio, tituloDia } from '../formato';
+import { useSesion } from '../sesion/Sesion';
+import { BitacoraReserva } from './BitacoraReserva';
 import { Ventana } from './Ventana';
 
 export const ESTADOS: Record<Reserva['estado'], string> = {
@@ -19,6 +21,8 @@ interface Props {
 }
 
 export function DetalleReserva({ reserva, alModificar, alCambiar, alCerrar }: Props) {
+  const esAdmin = useSesion().sesion?.rol === 'ADMIN';
+  const [verBitacora, setVerBitacora] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +78,14 @@ export function DetalleReserva({ reserva, alModificar, alCambiar, alCerrar }: Pr
               <button type="button" className="enlace-peligro" onClick={() => setConfirmando(true)}>Cancelar reserva</button>
             </>
           )}
+        </div>
+      )}
+      {esAdmin && !confirmando && (
+        <div className="acciones">
+          <button type="button" className="enlace" aria-expanded={verBitacora} onClick={() => setVerBitacora(!verBitacora)}>
+            {verBitacora ? 'Ocultar bitácora' : 'Ver bitácora'}
+          </button>
+          {verBitacora && <BitacoraReserva reservaId={reserva.id} />}
         </div>
       )}
     </Ventana>
