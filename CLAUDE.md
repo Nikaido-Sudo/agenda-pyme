@@ -55,6 +55,13 @@ cd frontend && npm run dev           # http://127.0.0.1:5173, necesita el backen
 ## Restricciones del equipo
 - El notebook tiene 8 GB de RAM: usa `-Xmx512m` para la aplicación y evita dejar procesos pesados corriendo en paralelo.
 
+## Reglas de la etapa actual: cierre de la v1
+- **Alcance congelado:** solo se trabaja en lo listado en "Falta para terminar la v1" y en los riesgos de seguridad altos de `docs/ESTADO.md`. No agregues funcionalidades nuevas ni cambies reglas de negocio.
+- Toda decisión que no te haya pedido explícitamente se consulta antes de implementarla, aunque sea una buena práctica.
+- El pipeline de CI y la configuración de despliegue (servidor, Nginx, HTTPS, encabezados de seguridad) los escribe el desarrollador. Tú solo revisas y explicas cuando te lo pida.
+- Correcciones de seguridad (bloqueo malicioso y usuario de base de datos con permisos mínimos): primero propones la solución en plan mode y esperas mi aprobación.
+- Al terminar cada tarea, actualiza `docs/ESTADO.md`.
+
 ## Estado actual
 - Hecho (semana 1): entorno, esquema V1 (negocio, usuario, cliente, servicio, horario_atencion, reserva), entidades y repositorios de `Cliente` y `Servicio`.
 - Hecho (semana 2): `ClienteService` y `ServicioService` con sus records de entrada, excepciones en `comun/`, nombre de servicio único sin distinguir mayúsculas (V2), RUT opcional y único por negocio (V3) y la prueba `AislamientoNegociosTest`.
@@ -63,7 +70,8 @@ cd frontend && npm run dev           # http://127.0.0.1:5173, necesita el backen
 - Hecho: horario de atención con varios tramos por día, sin cruces (V5), que se guarda por semana completa (`HorarioApiTest`).
 - Hecho: reservas con bitácora de auditoría inmutable (V6), excepciones del ADMIN y tolerancia de 15 minutos (`ReservasApiTest`). Con esto el backend cubre las funciones de la v1.
 - Hecho: alta de empresas por comando e ingreso con empresa y usuario (V8, `AdministracionNegociosTest`, `MigracionV8Test`).
-- Siguiente: frontend en `frontend/`, cómodo tanto en celular como en computador. Hecho: ingreso por empresa y usuario (`acceso.test.tsx`), cambio de contraseña, agenda por día y semana con filtro por profesional (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`), horario de atención (`horario.test.tsx`), empleados (`empleados.test.tsx`) y bitácora en el detalle de la reserva (`bitacora.test.tsx`). Con esto el frontend cubre las funciones de la v1.
+- Hecho: frontend en `frontend/`, cómodo tanto en celular como en computador: ingreso por empresa y usuario (`acceso.test.tsx`), cambio de contraseña, agenda por día y semana con filtro por profesional (crear, modificar y cerrar reservas; `agenda.test.tsx`), servicios (`servicios.test.tsx`) y clientes con eliminado lógico (V7, `clientes.test.tsx`), horario de atención (`horario.test.tsx`), empleados (`empleados.test.tsx`) y bitácora en el detalle de la reserva (`bitacora.test.tsx`). Con esto el frontend cubre las funciones de la v1.
+- Siguiente: cerrar la v1 según `docs/ESTADO.md`.
 
 Reglas de la API:
 - `negocioId` sale siempre de `UsuarioActual` (el JWT), nunca de la URL ni del cuerpo de la solicitud.
