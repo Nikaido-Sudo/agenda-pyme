@@ -1,6 +1,6 @@
 # Agenda Pyme — Estado del proyecto
 
-Foto al **24-12-2026**, con `main` en `2be9425` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas ese día.
+Foto al **24-12-2026**, con `main` en `18d74d4` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas ese día.
 
 **En resumen:** el backend cubre las funciones de la v1 y el frontend también. La v1 **no está terminada**: faltan el despliegue con HTTPS, la demo, el pipeline de CI, los escaneos de seguridad y actualizar el README.
 
@@ -50,6 +50,9 @@ Llevan la coautoría de Claude los commits desde `60e5368` hasta `096ff59`. Los 
 | `001bb7b` | 24-12 | Estado del proyecto al completar las pantallas de la v1 |
 | `096ff59` | 24-12 | Reglas para el cierre de la v1 |
 | `2be9425` | 24-12 | Commits sin la coautoría de Claude |
+| `18d74d4` | 24-12 | Comentarios en controladores, servicios y entidades |
+
+La guía para encender y apagar el sistema está en [LEVANTAR.md](LEVANTAR.md).
 
 ## 2. Migraciones
 
@@ -202,7 +205,7 @@ Fuera del repositorio se instalaron nvm y Node 26, que agregaron 4 líneas a `~/
 - Despliegue con HTTPS.
 - Demo con dos negocios ficticios.
 - CI con pruebas y escaneos de seguridad. El README menciona GitHub Actions, pero **no hay ningún pipeline**.
-- README: todavía dice que el frontend está en construcción y no explica cómo crear la primera empresa. `INSTALACION.md` tampoco lo explica.
+- README: todavía dice que el frontend está en construcción y no explica cómo crear la primera empresa.
 
 ### Riesgos de seguridad
 
