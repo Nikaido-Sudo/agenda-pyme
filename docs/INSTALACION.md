@@ -472,7 +472,16 @@ npm run dev
 - `npm ci` instala exactamente las versiones de `package-lock.json`. Se ejecuta la primera vez y cuando ese archivo cambia.
 - `npm run dev` deja el frontend encendido. Los cambios en el código se ven al instante. Para detenerlo, presiona **Ctrl + C**.
 
-**Verificación:** abre http://127.0.0.1:5173 en el navegador. Debe aparecer la pantalla **Ingresa a tu agenda**. La primera vez, elige **Regístralo** para crear un negocio de prueba.
+**Verificación:** abre http://127.0.0.1:5173 en el navegador. Debe aparecer la pantalla **Ingresa a tu agenda**.
+
+La primera vez no hay ninguna empresa para ingresar. No existe un registro público: créala con este comando, en otra terminal y con la base de datos encendida:
+
+```bash
+cd ~/proyectos/agenda-pyme/backend
+./mvnw -q spring-boot:run -Dspring-boot.run.arguments=crear-negocio
+```
+
+Responde las preguntas y escribe `SI` para confirmar. Anota la contraseña temporal, porque se muestra una sola vez. Después abre `http://127.0.0.1:5173/ingresar/<CÓDIGO>` con el código que elegiste, ingresa y cambia la contraseña. El detalle está en [OPERACION.md](OPERACION.md).
 
 Para ver cómo queda en un celular, en Firefox presiona **Ctrl + Shift + M**.
 
