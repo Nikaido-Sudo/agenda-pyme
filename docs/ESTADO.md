@@ -1,6 +1,6 @@
 # Agenda Pyme — Estado del proyecto
 
-Foto al **24-12-2026**, con `main` en `18d74d4` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas ese día.
+Foto al **25-12-2026**, con `main` en `fba24f3` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas el 24-12-2026; desde entonces solo cambió la documentación.
 
 **En resumen:** el backend cubre las funciones de la v1 y el frontend también. La v1 **no está terminada**: faltan el despliegue con HTTPS, la demo, el pipeline de CI, los escaneos de seguridad y actualizar el README.
 
@@ -51,6 +51,7 @@ Llevan la coautoría de Claude los commits desde `60e5368` hasta `096ff59`. Los 
 | `096ff59` | 24-12 | Reglas para el cierre de la v1 |
 | `2be9425` | 24-12 | Commits sin la coautoría de Claude |
 | `18d74d4` | 24-12 | Comentarios en controladores, servicios y entidades |
+| `fba24f3` | 24-12 | Guía para levantar el sistema |
 
 La guía para encender y apagar el sistema está en [LEVANTAR.md](LEVANTAR.md).
 
@@ -214,7 +215,7 @@ Los marcados **[Alto]** se corrigen antes de cerrar la v1.
 - **[Alto] Bloqueo malicioso:** quien conozca un código de empresa y un usuario puede bloquear esa cuenta con 3 intentos, y repetirlo. No hay límite de intentos por IP.
 - **Sin escaneo de dependencias del backend.** En el frontend, `npm audit --omit=dev` no encontró vulnerabilidades el 24-12-2026; no cubre las herramientas de desarrollo.
 - **Sin política de contenido (CSP)** para el frontend: hay que definirla al desplegar.
-- **[Alto] La aplicación usa el usuario dueño de la base,** que podría quitar los triggers de la bitácora. Conviene uno con menos permisos.
+- **[Alto] La aplicación se conecta como superusuario de PostgreSQL.** `agenda_app` es el dueño de las tablas y además superusuario: podría quitar los triggers de la bitácora, borrar tablas o ejecutar programas en el contenedor de la base. Hay una propuesta en la sección 9, **sin implementar**.
 - **Los eventos de ingreso van solo al log.** No hay retención ni alertas definidas.
 - **Reactivar una empresa antes de una hora** puede revivir sesiones previas a la suspensión, porque no aumenta su versión. Se deduce del código; no hay una prueba.
 - No se ha hecho una revisión de seguridad externa.
@@ -232,3 +233,37 @@ Los marcados **[Alto]** se corrigen antes de cerrar la v1.
 - Cambiar al ADMIN de una empresa. No hay un comando.
 - Corregir el nombre, el correo o el usuario de un empleado. Hoy no se puede.
 - Respaldos de la base de datos.
+
+## 9. Propuesta: usuarios de base de datos con permisos mínimos
+
+**Estado: propuesta, sin implementar.** Nada de esta sección existe todavía en el código ni en la base. Se empieza cuando el responsable del proyecto lo pida.
+
+Son usuarios de PostgreSQL, no cuentas para ingresar a Agenda Pyme.
+
+| Usuario | Quién lo usa | Qué puede hacer |
+| --- | --- | --- |
+| `agenda_app` (el actual) | Solo Flyway, al aplicar migraciones | Todo |
+| `agenda_web` (nuevo) | La aplicación y los comandos del servidor | Lo que muestra la tabla siguiente |
+| `agenda_consulta` (nuevo) | El responsable técnico, para mirar los datos | Solo leer, sin los hashes de las contraseñas |
+
+Permisos de `agenda_web`:
+
+| Tabla | Leer | Agregar | Modificar | Borrar |
+| --- | --- | --- | --- | --- |
+| `negocio`, `usuario`, `cliente`, `servicio`, `reserva` | Sí | Sí | Sí | No |
+| `horario_atencion` | Sí | Sí | No | Sí |
+| `reserva_bitacora` | Sí | Sí | No | No |
+| `flyway_schema_history` | No | No | No | No |
+
+### Qué habría que hacer
+1. Un script que cree `agenda_web` y `agenda_consulta`, con sus contraseñas en `.env` y nunca en una migración.
+2. Una migración V9 con los permisos. Desde entonces, cada migración que cree una tabla debe dar los suyos.
+3. Conectar la aplicación con `agenda_web` y dejar `agenda_app` solo para Flyway.
+4. Ejecutar todas las pruebas con `agenda_web` y agregar una que compruebe los permisos de ambos usuarios nuevos.
+5. Ensayarlo en una base desechable antes de aplicarlo en la local.
+6. Actualizar la instalación, la operación y las demás guías.
+
+### Límites
+- Protege si alguien logra ejecutar SQL a través de la aplicación, **no** si toma control del servidor: Flyway corre al arrancar, así que la contraseña de `agenda_app` sigue en el `.env`. Separarla se puede decidir en el despliegue.
+- `agenda_web` puede leer y modificar los datos de las empresas, porque la aplicación lo necesita.
+- `agenda_consulta` vería los datos personales de todas las empresas: se usaría solo en el servidor y sin compartirlo.
