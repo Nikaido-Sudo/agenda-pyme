@@ -1,58 +1,60 @@
 # Agenda Pyme — Estado del proyecto
 
-Foto al **27-12-2026**, con `main` en `bc2717f` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas el 24-12-2026; desde entonces solo cambió la documentación.
+Foto al **27-12-2026**, con `main` en `b3601a4` más el commit que actualiza este archivo. Los datos salen del repositorio y de ejecutar las pruebas el 24-12-2026; desde entonces solo cambió la documentación.
 
 **En resumen:** el backend cubre las funciones de la v1 y el frontend también. La v1 **no está terminada**: faltan el despliegue con HTTPS, la demo, el pipeline de CI, los escaneos de seguridad y actualizar el README.
 
 ## 1. Commits
 
-Llevan la coautoría de Claude los commits desde `60e5368` hasta `096ff59`. Los 6 primeros no la llevan, y desde `2be9425` está desactivada en `.claude/settings.json`. Los de la tabla están en `origin/main`.
+El 27-12-2026 se reescribió el historial para quitar de los commits el correo personal y la coautoría de Claude. Cambiaron los códigos de todos los commits, no los archivos, las fechas ni los títulos. Los de la tabla están en `origin/main`.
 
 | Commit | Fecha | Qué hizo |
 | --- | --- | --- |
-| `fc619a4` | 21-12 | Proyecto base: Spring Boot y PostgreSQL 18 con Docker Compose |
-| `739c801` | 22-12 | Manual de instalación del entorno |
-| `09d5b39` | 23-12 | Definición de la v1, manual de instalación y README |
-| `822a7e6` | 23-12 | Esquema inicial de la base de datos (V1) |
-| `a17be49` | 23-12 | Entidades y repositorios de Cliente y Servicio |
-| `7e1c736` | 23-12 | Instrucciones y permisos para Claude Code |
-| `60e5368` | 23-12 | Modo manual por defecto en Claude Code |
-| `f276ff1` | 23-12 | Servicios de Cliente y Servicio con prueba de aislamiento |
-| `05bfc66` | 23-12 | PostgreSQL 18 también en las pruebas |
-| `00a95b6` | 23-12 | Nombre de servicio único sin distinguir mayúsculas (V2) |
-| `7da0732` | 23-12 | RUT opcional de clientes y búsqueda por RUT (V3) |
-| `4712468` | 23-12 | Estado del proyecto al cierre de la semana 2 |
-| `7a0350b` | 23-12 | Registro de negocio con su ADMIN (reemplazado después, ver sección 5) |
-| `469856e` | 23-12 | Inicio de sesión con bloqueo por intentos fallidos |
-| `803f426` | 23-12 | Sesiones con JWT y endpoints de registro e ingreso |
-| `a049bb9` | 23-12 | API REST de clientes y servicios con permisos por rol |
-| `129b446` | 23-12 | La aplicación escucha solo en 127.0.0.1 en desarrollo |
-| `6f7accd` | 23-12 | Estado del proyecto al cierre de la semana 3 |
-| `d145b5e` | 23-12 | Empleados con contraseña inicial y cierre de sesiones (V4) |
-| `12582df` | 23-12 | Restablecer contraseñas de empleados y del ADMIN |
-| `90438bf` | 23-12 | Actualización del estado del proyecto |
-| `abaf50a` | 23-12 | Horario de atención con varios tramos por día (V5) |
-| `7583170` | 24-12 | Reservas con bitácora de auditoría (V6) |
-| `bab429e` | 24-12 | Actualización del estado del proyecto |
-| `3dd8eea` | 24-12 | Frontend con ingreso, registro y cambio de contraseña |
-| `9cbebf7` | 24-12 | Manual: Node y ejecución del frontend |
-| `aaf7015` | 24-12 | Ocultar textos internos en los errores de la API |
-| `e87921e` | 24-12 | Agenda del día con creación y cambios de reservas |
-| `91e39fc` | 24-12 | Pantalla de servicios y menú de secciones |
-| `3bd349e` | 24-12 | Pantalla de clientes y eliminado lógico (V7) |
-| `a351add` | 24-12 | Pantalla de horario de atención |
-| `22eddd4` | 24-12 | Vista semanal y filtro por profesional |
-| `c462e87` | 24-12 | Pantalla de empleados |
-| `f976447` | 24-12 | Arreglo de la lista de profesionales y del botón «Nueva reserva» |
-| `436d233` | 24-12 | Alta de empresas desde el servidor e ingreso con empresa y usuario (V8) |
-| `8a2d090` | 24-12 | Este documento de estado |
-| `a049292` | 24-12 | Bitácora en el detalle de la reserva |
-| `001bb7b` | 24-12 | Estado del proyecto al completar las pantallas de la v1 |
-| `096ff59` | 24-12 | Reglas para el cierre de la v1 |
-| `2be9425` | 24-12 | Commits sin la coautoría de Claude |
-| `18d74d4` | 24-12 | Comentarios en controladores, servicios y entidades |
-| `fba24f3` | 24-12 | Guía para levantar el sistema |
-| `bc2717f` | 25-12 | Propuesta de usuarios de base de datos con permisos mínimos |
+| `5e6b1ea` | 21-12 | Proyecto base: Spring Boot y PostgreSQL 18 con Docker Compose |
+| `303df33` | 22-12 | Manual de instalación del entorno |
+| `a5a4faf` | 23-12 | Definición de la v1, manual de instalación y README |
+| `7624042` | 23-12 | Esquema inicial de la base de datos (V1) |
+| `fbb9d07` | 23-12 | Entidades y repositorios de Cliente y Servicio |
+| `0387493` | 23-12 | Instrucciones y permisos para Claude Code |
+| `dbd428a` | 23-12 | Modo manual por defecto en Claude Code |
+| `9d71685` | 23-12 | Servicios de Cliente y Servicio con prueba de aislamiento |
+| `f5ae7d2` | 23-12 | PostgreSQL 18 también en las pruebas |
+| `3425ad9` | 23-12 | Nombre de servicio único sin distinguir mayúsculas (V2) |
+| `61284ed` | 23-12 | RUT opcional de clientes y búsqueda por RUT (V3) |
+| `fd07c83` | 23-12 | Estado del proyecto al cierre de la semana 2 |
+| `5e6fe51` | 23-12 | Registro de negocio con su ADMIN (reemplazado después, ver sección 5) |
+| `93b6e35` | 23-12 | Inicio de sesión con bloqueo por intentos fallidos |
+| `9fd54f3` | 23-12 | Sesiones con JWT y endpoints de registro e ingreso |
+| `111827a` | 23-12 | API REST de clientes y servicios con permisos por rol |
+| `943f5a0` | 23-12 | La aplicación escucha solo en 127.0.0.1 en desarrollo |
+| `16047b7` | 23-12 | Estado del proyecto al cierre de la semana 3 |
+| `e8fb56c` | 23-12 | Empleados con contraseña inicial y cierre de sesiones (V4) |
+| `6b2c23a` | 23-12 | Restablecer contraseñas de empleados y del ADMIN |
+| `20f785e` | 23-12 | Actualización del estado del proyecto |
+| `81d858c` | 23-12 | Horario de atención con varios tramos por día (V5) |
+| `1140c7f` | 24-12 | Reservas con bitácora de auditoría (V6) |
+| `71c2a2c` | 24-12 | Actualización del estado del proyecto |
+| `a4e84e0` | 24-12 | Frontend con ingreso, registro y cambio de contraseña |
+| `9dd03eb` | 24-12 | Manual: Node y ejecución del frontend |
+| `0cbb202` | 24-12 | Ocultar textos internos en los errores de la API |
+| `69f59d2` | 24-12 | Agenda del día con creación y cambios de reservas |
+| `15dfc45` | 24-12 | Pantalla de servicios y menú de secciones |
+| `0e1d0d1` | 24-12 | Pantalla de clientes y eliminado lógico (V7) |
+| `11a95cf` | 24-12 | Pantalla de horario de atención |
+| `6efa8af` | 24-12 | Vista semanal y filtro por profesional |
+| `3fd0e6d` | 24-12 | Pantalla de empleados |
+| `dd35023` | 24-12 | Arreglo de la lista de profesionales y del botón «Nueva reserva» |
+| `0b7e784` | 24-12 | Alta de empresas desde el servidor e ingreso con empresa y usuario (V8) |
+| `cc14f58` | 24-12 | Este documento de estado |
+| `b003943` | 24-12 | Bitácora en el detalle de la reserva |
+| `bbee56e` | 24-12 | Estado del proyecto al completar las pantallas de la v1 |
+| `8bf0797` | 24-12 | Reglas para el cierre de la v1 |
+| `382501e` | 24-12 | Commits sin la coautoría de Claude |
+| `0e0aaaf` | 24-12 | Comentarios en controladores, servicios y entidades |
+| `b0caab9` | 24-12 | Guía para levantar el sistema |
+| `38bd1bf` | 25-12 | Propuesta de usuarios de base de datos con permisos mínimos |
+| `216c702` | 27-12 | Este documento al día |
+| `b3601a4` | 27-12 | Commit vacío para comprobar el correo privado |
 
 La guía para encender y apagar el sistema está en [LEVANTAR.md](LEVANTAR.md).
 
@@ -73,7 +75,7 @@ Las 8 están aplicadas en la base local, así que **ninguna se puede editar**, t
 
 ## 3. Clases por paquete
 
-En `cl.agendapyme`. Antes de `60e5368` solo existían las marcadas con \*.
+En `cl.agendapyme`. Antes de `dbd428a` solo existían las marcadas con \*.
 
 | Paquete | Clases |
 | --- | --- |
@@ -87,7 +89,7 @@ En `cl.agendapyme`. Antes de `60e5368` solo existían las marcadas con \*.
 | `seguridad` | `SeguridadConfig`, `AuthController`, `AutenticacionService`, `LoginDatos`, `CambioContrasenaDatos`, `Sesion`, `TokenService`, `JwtPropiedades`, `UsuarioActual`, `VerificadorSesion`, `CredencialesInvalidasException`, `RestablecerAdminService`, `RestablecerAdminComando` |
 | `comun` | `ManejadorErrores`, `RecursoNoEncontradoException`, `RecursoDuplicadoException`, `ConflictoException`, `ReglaNegocioException`, `ContrasenaSegura`, `Rut`, `RutValido`, `Consola`, `ContrasenaTemporal` |
 
-`RegistroService` y `RegistroDatos` se eliminaron en `436d233`.
+`RegistroService` y `RegistroDatos` se eliminaron en `0b7e784`.
 
 El frontend está en `frontend/src/`, con 7 páginas: ingresar, cambiar contraseña, agenda, clientes, servicios, horario y empleados.
 
@@ -149,7 +151,7 @@ La integración se revisó con recorridos automáticos en Brave, contra el backe
 
 ## 6. Lo que se hizo fuera de la definición original
 
-Comparado con `DEFINICION.md` en `09d5b39` y `CLAUDE.md` en `7e1c736`. La definición se fue actualizando con las reglas acordadas.
+Comparado con `DEFINICION.md` en `a5a4faf` y `CLAUDE.md` en `0387493`. La definición se fue actualizando con las reglas acordadas.
 
 ### Pedido o decidido por el responsable del proyecto
 
